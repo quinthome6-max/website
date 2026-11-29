@@ -20,6 +20,18 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-11-29 — Product cards in the six journal articles that had none
+- **Found:** 15 of 21 articles carried product cards (photo, live price, Shop now). The six older ones had none or text links only:
+  - the founder letter
+  - waterless vs ultrasonic
+  - top, heart, base
+  - the Diwali gifting guide
+  - the hotel-scent guide
+  - Diwali room by room
+- **What:** added 14 card rows, each matched to the section it follows. Examples: Hotel Credential oils after "which scent", the Monolith by the front door, candles in the under-₹2,000 band, the Pebble at the entrance. Each of the six now has `updatedAt: 2026-11-29`, which flows into the sitemap lastmod and the BlogPosting dateModified.
+- **Where:** `lib/data/journal.ts`.
+- **Check:** every article now has 1–4 card rows. All slugs resolve, and the cards render with live Shopify prices. IndexNow was pinged for the six URLs.
+
 ## 2026-11-27 — Ember gallery: five guide slides
 - **What:** the Ember's gallery is now its first photo followed by five guide images from the client:
   - specifications
