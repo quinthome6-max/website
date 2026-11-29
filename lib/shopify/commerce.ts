@@ -201,6 +201,16 @@ export function handleCandidates(handle: string): string[] {
   return [handle, ...(HANDLE_ALIASES[handle] ?? [])];
 }
 
+/** getCommerceByName against a map already in hand: Terrain still finds
+ *  "quietude", where a bare commerce[shopifyHandle(name)] misses it. */
+export function commerceFor(
+  name: string,
+  map: Record<string, ShopifyCommerce>
+): ShopifyCommerce | undefined {
+  for (const h of handleCandidates(shopifyHandle(name))) if (map[h]) return map[h];
+  return undefined;
+}
+
 export async function getCommerceByName(
   name: string
 ): Promise<ShopifyCommerce | undefined> {

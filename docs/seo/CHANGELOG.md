@@ -20,6 +20,13 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-11-29 — "+ Add to bag" on journal and gift-guide cards
+- **What:** product cards in journal articles and on /gifting now add to the bag in one tap for oils, candles, the Pebble and the Drift (the bag drawer opens, with the candle offer). The Monolith, Loom, Pillar and Ember cards read "Choose your oil →" and link to their page, where the free oil is picked. Every card ends in the same box, so mixed rows still line up. Clarity event: `shop_card_add`.
+- **Fixed on the way:** the Terrain card read no live data because Shopify files it as "quietude"; cards now use the alias-aware lookup (`commerceFor`).
+- **Found:** Blanc Ritual is sold out in Shopify (paid bottle and free variant), so its cards show "Sold out". It sits in 5 journal rows.
+- **Where:** components/journal/shop-block.tsx, components/journal/quick-add.tsx, lib/shop-cards.ts, lib/data/shop-items.ts, lib/shopify/commerce.ts
+- **Check:** local Playwright run: Pebble added from the Diwali gifting guide at ₹3,999, drawer opened; tapping the Ember card still opens /range/ember; 390 px and 1280 px screenshots. Watch `shop_card_add` in Clarity.
+
 ## 2026-11-29 — Product cards in the six journal articles that had none
 - **Found:** 15 of 21 articles carried product cards (photo, live price, Shop now). The six older ones had none or text links only:
   - the founder letter

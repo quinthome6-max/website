@@ -18,6 +18,13 @@ export interface ShopItem {
   badge?: string;
   priceINR: number;
   listPriceINR?: number;
+  /**
+   * Can go straight into the bag from the card: oils, candles, the Pebble and
+   * the Drift, which have nothing to choose. The other diffusers ship with a
+   * free oil the shopper picks on the product page (and the Monolith has a
+   * finish), so their card links there instead.
+   */
+  quickAdd: boolean;
 }
 
 export function shopItem(slug: string): ShopItem | null {
@@ -32,6 +39,7 @@ export function shopItem(slug: string): ShopItem | null {
       badge: d.includesOil ? "Free 50 ml oil" : undefined,
       priceINR: d.priceINR,
       listPriceINR: d.listPriceINR,
+      quickAdd: !d.includesOil && (d.colors?.length ?? 0) <= 1,
     };
   }
   const o = oils.find((p) => p.slug === slug);
@@ -44,6 +52,7 @@ export function shopItem(slug: string): ShopItem | null {
       line: oilNoteSummary(o),
       badge: o.tier === "hotel-credential" ? "Hotel Credential" : undefined,
       priceINR: o.priceINR,
+      quickAdd: true,
     };
   }
   const c = candles.find((p) => p.slug === slug);
@@ -57,6 +66,7 @@ export function shopItem(slug: string): ShopItem | null {
       badge: `Up to ${c.burnHours} hours`,
       priceINR: c.priceINR,
       listPriceINR: c.listPriceINR,
+      quickAdd: true,
     };
   }
   return null;
