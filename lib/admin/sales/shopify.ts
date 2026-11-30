@@ -1,7 +1,8 @@
 // Store sales for the back office's Sales page, read live from Shopify's Admin
 // REST API with the token the order pages already use (read_orders,
 // read_customers, read_products). Nothing is stored: every page view reads
-// the orders in its window and adds them up.
+// the orders in its window and adds them up — the same reading as the agency
+// CRM's Shopify tab (Truth, Products, Customers, Discounts, Stock, Orders).
 //
 // Counted: every order in the window that is not cancelled, not a test, and
 // not the second order written for one PayU payment (tagged PayU-duplicate).
@@ -17,6 +18,12 @@ const TOKEN = process.env.SHOPIFY_ADMIN_TOKEN;
 const VERSION = process.env.SHOPIFY_API_VERSION || "2024-10";
 
 export const shopSalesConfigured = Boolean(DOMAIN && TOKEN);
+
+/** The order in Shopify's admin, for a link from the Orders view. */
+export function shopifyOrderUrl(id: number): string | null {
+  const handle = DOMAIN?.replace(/\.myshopify\.com$/, "");
+  return handle ? `https://admin.shopify.com/store/${handle}/orders/${id}` : null;
+}
 
 interface RawOrder {
   id: number;
@@ -35,7 +42,7 @@ interface RawOrder {
   tags?: string | null;
   source_name?: string | null;
   customer?: { id?: number; first_name?: string | null; last_name?: string | null; created_at?: string | null } | null;
-  shipping_address?: { city?: string | null; province?: string | null } | null;
+  shipping_address?: { city?: string | null; province?: string | null; first_name?: string | null; last_name?: string | null } | null;
   discount_codes?: { code: string; amount: string }[] | null;
   line_items: {
     product_id?: number | null;
@@ -95,6 +102,8 @@ const counted = (o: RawOrder) => !o.cancelled_at && !o.test && !tagsOf(o).includ
 const orderSales = (o: RawOrder) => n(o.current_total_price ?? o.total_price);
 const lineSales = (l: RawOrder["line_items"][number]) =>
   n(l.price) * n(l.quantity) - (l.discount_allocations ?? []).reduce((a, d) => a + n(d.amount), 0);
+const pctOf = (a: number, b: number) => (b > 0 ? (a / b) * 100 : null);
+const avg = (a: number, b: number) => (b > 0 ? a / b : null);
 
 /** Where the order was placed, in words. */
 function channel(o: RawOrder): string {
@@ -109,12 +118,40 @@ function channel(o: RawOrder): string {
   }
 }
 
+function titleCase(s: string): string {
+  return s.trim().toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase());
+}
+
 export interface Tally { label: string; orders: number; sales: number }
-export interface ProductSales { productId: number | null; title: string; units: number; sales: number; orders: number }
+export interface ProductSales {
+  productId: number | null;
+  title: string;
+  units: number;
+  sales: number;
+  orders: number;
+  avgPrice: number | null;
+  share: number | null;
+}
+export interface RecentOrder {
+  id: number;
+  name: string;
+  createdAt: string;
+  customer: string;
+  repeat: boolean;
+  items: number;
+  itemsText: string;
+  code: string | null;
+  payment: string;
+  fulfilment: string;
+  channel: string;
+  total: number;
+}
 
 export interface StoreSales {
   orders: number;
   sales: number;
+  /** Sales less GST and shipping. */
+  netSales: number;
   aov: number | null;
   /** Paid units; free oils (₹0 lines) are counted apart. */
   units: number;
@@ -124,22 +161,37 @@ export interface StoreSales {
   shipping: number;
   refunds: number;
   gst: number;
-  /** First order from this customer in the window (or no customer record). */
+  /** A buyer's first order (their Shopify record began in this window). */
   newOrders: number;
   newSales: number;
   returningOrders: number;
   returningSales: number;
+  newRevenuePct: number | null;
+  returningRevenuePct: number | null;
+  aovNew: number | null;
+  aovReturning: number | null;
   refundedOrders: number;
+  refundRate: number | null;
   unfulfilled: number;
   customers: number;
+  /** Buyers whose Shopify record began in this window. */
+  newCustomers: number;
   repeatCustomers: number;
+  repeatRate: number | null;
+  avgSpend: number | null;
+  discountRate: number | null;
+  ordersWithCode: number;
+  ordersWithoutCode: number;
+  aovWithCode: number | null;
+  aovWithoutCode: number | null;
   daily: { date: string; orders: number; sales: number }[];
   products: ProductSales[];
   channels: Tally[];
   states: Tally[];
   cities: Tally[];
-  codes: (Tally & { discount: number })[];
+  codes: (Tally & { discount: number; aov: number | null })[];
   topCustomers: Tally[];
+  recent: RecentOrder[];
   truncated: boolean;
 }
 
@@ -153,23 +205,27 @@ const ranked = (map: Map<string, Tally>, max: number) =>
   [...map.values()].sort((a, b) => b.sales - a.sales || b.orders - a.orders).slice(0, max);
 
 function summarise(all: RawOrder[], since: string, until: string, truncated: boolean): StoreSales {
-  const live = all.filter(counted);
+  // Oldest first, so each buyer's first order in the window is met first.
+  const live = all.filter(counted).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
   const daily = new Map(daysBetween(since, until).map((d) => [d, { date: d, orders: 0, sales: 0 }]));
   const products = new Map<string, ProductSales>();
   const channels = new Map<string, Tally>();
   const states = new Map<string, Tally>();
   const cities = new Map<string, Tally>();
-  const codes = new Map<string, Tally & { discount: number }>();
-  const people = new Map<string, Tally>();
+  const codes = new Map<string, Tally & { discount: number; aov: number | null }>();
+  const people = new Map<string, Tally & { isNew: boolean }>();
+  const recent: RecentOrder[] = [];
 
   let sales = 0, units = 0, freeGifts = 0, gross = 0, discounts = 0, shipping = 0, refunds = 0, gst = 0;
   let newOrders = 0, newSales = 0, refundedOrders = 0, unfulfilled = 0;
+  let withCode = 0, withCodeSales = 0;
 
   for (const o of live) {
     const s = orderSales(o);
     sales += s;
     discounts += n(o.total_discounts);
-    shipping += n(o.total_shipping_price_set?.shop_money?.amount);
+    const ship = n(o.total_shipping_price_set?.shop_money?.amount);
+    shipping += ship;
     refunds += Math.max(0, n(o.total_price) - s);
     gst += n(o.current_total_tax ?? o.total_tax);
     if (/refund/.test(o.financial_status ?? "")) refundedOrders += 1;
@@ -178,15 +234,21 @@ function summarise(all: RawOrder[], since: string, until: string, truncated: boo
     const d = daily.get(istDay(o.created_at));
     if (d) { d.orders += 1; d.sales += s; }
 
-    // New = the customer record was created in this window (Shopify makes
-    // one at a buyer's first order), or there is no record at all.
+    // A first order: the buyer's Shopify record began in this window (Shopify
+    // makes one at a first purchase) and this is their first order in it.
+    // Guest orders without a record count as first orders.
     const c = o.customer;
-    const isNew = !c?.created_at || istDay(c.created_at) >= since;
+    const key = c?.id ? String(c.id) : null;
+    const seen = key ? people.get(key) : undefined;
+    const recordIsNew = !c?.created_at || istDay(c.created_at) >= since;
+    const isNew = !seen && recordIsNew;
     if (isNew) { newOrders += 1; newSales += s; }
-    if (c?.id) {
-      const name = [c.first_name, c.last_name].filter(Boolean).join(" ").trim() || `Customer ${c.id}`;
-      const key = String(c.id);
-      const t = people.get(key) ?? { label: name, orders: 0, sales: 0 };
+    const name =
+      [c?.first_name, c?.last_name].filter(Boolean).join(" ").trim() ||
+      [o.shipping_address?.first_name, o.shipping_address?.last_name].filter(Boolean).join(" ").trim() ||
+      "Guest";
+    if (key) {
+      const t = seen ?? { label: name, orders: 0, sales: 0, isNew: recordIsNew };
       t.orders += 1; t.sales += s;
       people.set(key, t);
     }
@@ -195,33 +257,61 @@ function summarise(all: RawOrder[], since: string, until: string, truncated: boo
     const a = o.shipping_address;
     tally(states, a?.province?.trim() || "Not given", s);
     tally(cities, a?.city?.trim() ? titleCase(a.city) : "Not given", s);
-    for (const dc of o.discount_codes ?? []) {
+    const oc = o.discount_codes ?? [];
+    if (oc.length) { withCode += 1; withCodeSales += s; }
+    for (const dc of oc) {
       const code = dc.code.toUpperCase();
-      const t = codes.get(code) ?? { label: code, orders: 0, sales: 0, discount: 0 };
+      const t = codes.get(code) ?? { label: code, orders: 0, sales: 0, discount: 0, aov: null };
       t.orders += 1; t.sales += s; t.discount += n(dc.amount);
       codes.set(code, t);
     }
 
-    const seen = new Set<string>();
+    const inOrder = new Set<string>();
+    let paidItems = 0;
     for (const l of o.line_items) {
       gross += n(l.price) * n(l.quantity);
       if (n(l.price) === 0) { freeGifts += n(l.quantity); continue; }
       units += n(l.quantity);
-      const key = l.product_id ? String(l.product_id) : l.title;
-      const p = products.get(key) ?? { productId: l.product_id ?? null, title: l.title, units: 0, sales: 0, orders: 0 };
+      paidItems += n(l.quantity);
+      const pk = l.product_id ? String(l.product_id) : l.title;
+      const p = products.get(pk) ?? { productId: l.product_id ?? null, title: l.title, units: 0, sales: 0, orders: 0, avgPrice: null, share: null };
       p.units += n(l.quantity);
       p.sales += lineSales(l);
-      if (!seen.has(key)) { p.orders += 1; seen.add(key); }
-      products.set(key, p);
+      if (!inOrder.has(pk)) { p.orders += 1; inOrder.add(pk); }
+      products.set(pk, p);
     }
+
+    const paid = o.line_items.filter((l) => n(l.price) > 0);
+    const first = paid[0] ?? o.line_items[0];
+    recent.push({
+      id: o.id,
+      name: o.name,
+      createdAt: o.created_at,
+      customer: name,
+      repeat: !isNew,
+      items: paidItems,
+      itemsText: first
+        ? `${first.title}${n(first.quantity) > 1 ? ` ×${n(first.quantity)}` : ""}${paid.length > 1 ? ` + ${paid.length - 1} more` : ""}`
+        : "—",
+      code: oc[0]?.code.toUpperCase() ?? null,
+      payment: (o.financial_status ?? "").replace(/_/g, " "),
+      fulfilment: (o.fulfillment_status ?? "unfulfilled").replace(/_/g, " "),
+      channel: channel(o),
+      total: s,
+    });
   }
 
   const orders = live.length;
   const buyers = [...people.values()];
+  const repeatCustomers = buyers.filter((b) => b.orders > 1 || !b.isNew).length;
+  const productSales = [...products.values()].reduce((a, p) => a + p.sales, 0);
+  const returningOrders = orders - newOrders;
+  const returningSales = sales - newSales;
   return {
     orders,
     sales,
-    aov: orders ? sales / orders : null,
+    netSales: sales - gst - shipping,
+    aov: avg(sales, orders),
     units,
     freeGifts,
     gross,
@@ -231,28 +321,41 @@ function summarise(all: RawOrder[], since: string, until: string, truncated: boo
     gst,
     newOrders,
     newSales,
-    returningOrders: orders - newOrders,
-    returningSales: sales - newSales,
+    returningOrders,
+    returningSales,
+    newRevenuePct: pctOf(newSales, sales),
+    returningRevenuePct: pctOf(returningSales, sales),
+    aovNew: avg(newSales, newOrders),
+    aovReturning: avg(returningSales, returningOrders),
     refundedOrders,
+    refundRate: pctOf(refundedOrders, orders),
     unfulfilled,
     customers: buyers.length,
-    repeatCustomers: buyers.filter((b) => b.orders > 1).length,
+    newCustomers: buyers.filter((b) => b.isNew).length,
+    repeatCustomers,
+    repeatRate: pctOf(repeatCustomers, buyers.length),
+    avgSpend: avg(buyers.reduce((a, b) => a + b.sales, 0), buyers.length),
+    discountRate: pctOf(discounts, gross),
+    ordersWithCode: withCode,
+    ordersWithoutCode: orders - withCode,
+    aovWithCode: avg(withCodeSales, withCode),
+    aovWithoutCode: avg(sales - withCodeSales, orders - withCode),
     daily: [...daily.values()],
-    products: [...products.values()].sort((a, b) => b.sales - a.sales),
+    products: [...products.values()]
+      .map((p) => ({ ...p, avgPrice: avg(p.sales, p.units), share: pctOf(p.sales, productSales) }))
+      .sort((a, b) => b.sales - a.sales),
     channels: ranked(channels, 8),
-    states: ranked(states, 10),
-    cities: ranked(cities, 10),
-    codes: [...codes.values()].sort((a, b) => b.sales - a.sales).slice(0, 20),
-    topCustomers: ranked(people, 10),
+    states: ranked(states, 12),
+    cities: ranked(cities, 12),
+    codes: [...codes.values()].map((c) => ({ ...c, aov: avg(c.sales, c.orders) })).sort((a, b) => b.sales - a.sales).slice(0, 30),
+    topCustomers: ranked(people, 15),
+    recent: recent.reverse().slice(0, 60),
     truncated,
   };
 }
 
-function titleCase(s: string): string {
-  return s.trim().toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase());
-}
-
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
+const fail = (e: unknown): { ok: false; error: string } => ({ ok: false, error: e instanceof Error ? e.message : String(e) });
 
 export async function storeSales(since: string, until: string): Promise<Result<StoreSales>> {
   if (!shopSalesConfigured) return { ok: false, error: "SHOPIFY_ADMIN_TOKEN is not set" };
@@ -260,21 +363,37 @@ export async function storeSales(since: string, until: string): Promise<Result<S
     const { orders, truncated } = await ordersBetween(since, until);
     return { ok: true, data: summarise(orders, since, until, truncated) };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    return fail(e);
   }
 }
 
-export interface StockRow { productId: number; title: string; stock: number; price: number; active: boolean }
+export interface StockRow {
+  productId: number;
+  title: string;
+  image: string | null;
+  stock: number;
+  /** Sellable variants with nothing left. */
+  variantsOut: number;
+  price: number;
+  value: number;
+  active: boolean;
+}
 
 /**
- * Live stock per product, for the Products view. The ₹0 gift products (the
- * free oils) are left out: they have their own page under Gift stock.
+ * Live stock per product. The ₹0 gift products (the free oils) are left out:
+ * they have their own page under Gift stock.
  */
 export async function productStock(): Promise<Result<StockRow[]>> {
   if (!shopSalesConfigured) return { ok: false, error: "SHOPIFY_ADMIN_TOKEN is not set" };
   try {
-    type P = { id: number; title: string; status: string; variants: { price: string; inventory_quantity?: number }[] };
-    let page = await get<{ products: P[] }>("products.json?limit=250&fields=id,title,status,variants");
+    type P = {
+      id: number;
+      title: string;
+      status: string;
+      image?: { src?: string } | null;
+      variants: { price: string; inventory_quantity?: number }[];
+    };
+    let page = await get<{ products: P[] }>("products.json?limit=250&fields=id,title,status,image,variants");
     const all = [...page.json.products];
     for (let i = 1; page.next && i < 10; i++) {
       page = await get<{ products: P[] }>(page.next);
@@ -283,16 +402,24 @@ export async function productStock(): Promise<Result<StockRow[]>> {
     return {
       ok: true,
       data: all
-        .filter((p) => p.variants.some((v) => n(v.price) > 0))
-        .map((p) => ({
-          productId: p.id,
-          title: p.title,
-          stock: p.variants.filter((v) => n(v.price) > 0).reduce((a, v) => a + n(v.inventory_quantity), 0),
-          price: Math.min(...p.variants.filter((v) => n(v.price) > 0).map((v) => n(v.price))),
-          active: p.status === "active",
-        })),
+        .map((p) => ({ p, paid: p.variants.filter((v) => n(v.price) > 0) }))
+        .filter(({ paid }) => paid.length > 0)
+        .map(({ p, paid }) => {
+          const stock = paid.reduce((a, v) => a + Math.max(0, n(v.inventory_quantity)), 0);
+          const price = Math.min(...paid.map((v) => n(v.price)));
+          return {
+            productId: p.id,
+            title: p.title,
+            image: p.image?.src ?? null,
+            stock,
+            variantsOut: paid.filter((v) => n(v.inventory_quantity) <= 0).length,
+            price,
+            value: paid.reduce((a, v) => a + Math.max(0, n(v.inventory_quantity)) * n(v.price), 0),
+            active: p.status === "active",
+          };
+        }),
     };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    return fail(e);
   }
 }

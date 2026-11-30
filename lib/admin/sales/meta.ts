@@ -37,6 +37,7 @@ type Action = { action_type: string; value: string };
 interface InsightRow {
   campaign_id?: string;
   campaign_name?: string;
+  adset_name?: string;
   ad_id?: string;
   ad_name?: string;
   spend?: string;
@@ -77,6 +78,8 @@ export interface AdStats {
   /** Purchase value Meta attributes to its ads (its own claim). */
   revenue: number;
   roas: number | null;
+  /** Meta's purchase value ÷ its purchases. */
+  aov: number | null;
   ctr: number;
   cpm: number;
   /** Impression → link click. */
@@ -87,10 +90,13 @@ export interface AdStats {
   checkoutRate: number | null;
   /** Checkout → purchase. */
   payRate: number | null;
+  /** Add to cart → purchase (the CRM's "Cart → buy"). */
+  cartConvRate: number | null;
   /** Visit → purchase. */
   purchaseRate: number | null;
   cpc: number | null;
   costPerAtc: number | null;
+  costPerCheckout: number | null;
   costPerPurchase: number | null;
 }
 
@@ -116,15 +122,18 @@ function stats(r: InsightRow): AdStats {
     purchases,
     revenue,
     roas: spend > 0 ? revenue / spend : null,
+    aov: purchases > 0 ? revenue / purchases : null,
     ctr: Number(r.ctr) || 0,
     cpm: Number(r.cpm) || 0,
     linkCtr: rate(linkClicks, impressions),
     atcRate: rate(addToCart, visits),
     checkoutRate: rate(checkout, addToCart),
     payRate: rate(purchases, checkout),
+    cartConvRate: rate(purchases, addToCart),
     purchaseRate: rate(purchases, visits),
     cpc: per(spend, linkClicks),
     costPerAtc: per(spend, addToCart),
+    costPerCheckout: per(spend, checkout),
     costPerPurchase: per(spend, purchases),
   };
 }
@@ -184,6 +193,7 @@ export interface Creative extends AdStats {
   adId: string;
   adName: string;
   campaign: string;
+  adset: string;
   status: string | null;
   image: string | null;
   isVideo: boolean;
@@ -200,7 +210,7 @@ export async function creatives(since: string, until: string): Promise<Result<Cr
     const rows = (
       await graph<{ data: InsightRow[] }>(`${accountId()}/insights`, {
         level: "ad",
-        fields: "ad_id,ad_name,campaign_name,spend,impressions,clicks,inline_link_clicks,ctr,cpm,actions,action_values,video_thruplay_watched_actions",
+        fields: "ad_id,ad_name,campaign_name,adset_name,spend,impressions,clicks,inline_link_clicks,ctr,cpm,actions,action_values,video_thruplay_watched_actions",
         time_range: JSON.stringify({ since, until }),
         limit: "400",
       })
@@ -247,6 +257,7 @@ export async function creatives(since: string, until: string): Promise<Result<Cr
             adId: r.ad_id ?? "",
             adName: r.ad_name ?? "Ad",
             campaign: r.campaign_name ?? "",
+            adset: r.adset_name ?? "",
             status: a.effective_status ?? null,
             image:
               c.image_url ??
@@ -296,6 +307,37 @@ export async function adSpend(since: string, until: string): Promise<Result<Spen
       if (row.date_start) out.daily.set(row.date_start, s.spend);
     }
     return { ok: true, data: out };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** The placements the ad preview offers, as Meta names them. */
+export const PREVIEW_FORMATS = [
+  ["MOBILE_FEED_STANDARD", "Feed"],
+  ["INSTAGRAM_STANDARD", "Instagram"],
+  ["INSTAGRAM_STORY", "Story"],
+  ["INSTAGRAM_REELS", "Reels"],
+  ["DESKTOP_FEED_STANDARD", "Desktop"],
+] as const;
+
+/**
+ * The ad as people see it in one placement. Meta answers with an <iframe>
+ * pointing at facebook.com; only that address is passed on, never Meta's
+ * markup, and only when it is a facebook.com address.
+ */
+export async function adPreview(adId: string, format: string): Promise<Result<{ src: string }>> {
+  if (!metaAdsConfigured) return { ok: false, error: "Meta Ads is not connected" };
+  if (!/^\d+$/.test(adId)) return { ok: false, error: "Not an ad id" };
+  const fmt = PREVIEW_FORMATS.some(([f]) => f === format) ? format : PREVIEW_FORMATS[0][0];
+  try {
+    const d = await graph<{ data?: { body?: string }[] }>(`${adId}/previews`, { ad_format: fmt });
+    const html = d.data?.[0]?.body ?? "";
+    const src = /src="([^"]+)"/.exec(html)?.[1]?.replace(/&amp;/g, "&");
+    if (!src) return { ok: false, error: "Meta has no preview of this ad for that placement" };
+    const host = new URL(src).hostname;
+    if (!/(^|\.)facebook\.com$/.test(host)) return { ok: false, error: "Unexpected preview address" };
+    return { ok: true, data: { src } };
   } catch (e) {
     return fail(e);
   }

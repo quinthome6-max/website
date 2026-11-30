@@ -1,96 +1,147 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { count, money, pct } from "@/lib/admin/sales/format";
 
 /**
- * Pieces of the Sales page: a day-by-day bar chart drawn on the server (plain
- * SVG, no chart library, no JavaScript in the browser), a "vs before" change,
- * ranked bars and a funnel step.
+ * Pieces of the Sales page, after the agency CRM's: KPI cards with their
+ * change and previous figure, a stat strip, ranked bars, the ad funnel and
+ * rows with a product picture. Plain components (no hooks), so the client
+ * views can use them too.
  */
 
-const DAY = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
-const dayLabel = (ymd: string) => DAY.format(new Date(`${ymd}T00:00:00Z`));
+export type KpiTone = "primary" | "good" | "bad";
 
-export function DailyBars({
-  rows,
-  series,
-  format,
+/** "↑ 31%" in green when it moved the right way, red when not. */
+export function DeltaChip({
+  now,
+  before,
+  lowerIsBetter = false,
+  neutral = false,
 }: {
-  rows: { date: string; values: number[] }[];
-  series: { label: string; color: string }[];
-  format: (n: number) => string;
+  now: number | null | undefined;
+  before: number | null | undefined;
+  lowerIsBetter?: boolean;
+  /** Spend: a change is neither good nor bad. */
+  neutral?: boolean;
 }) {
-  if (!rows.length) return null;
-  const max = Math.max(1, ...rows.flatMap((r) => r.values));
-  const H = 100;
-  const slot = 10;
-  const bw = (slot - 2) / series.length;
-  const W = rows.length * slot;
-  const ticks = rows.length <= 8 ? rows.map((r) => r.date) : [rows[0].date, rows[Math.floor(rows.length / 2)].date, rows[rows.length - 1].date];
+  if (now == null || before == null) return null;
+  let text: string;
+  let tone: "up" | "down" | "flat";
+  if (before === 0) {
+    text = now > 0 ? "new" : "—";
+    tone = now > 0 && !neutral ? (lowerIsBetter ? "down" : "up") : "flat";
+  } else {
+    const chg = ((now - before) / Math.abs(before)) * 100;
+    text = `${chg >= 0 ? "↑" : "↓"} ${Math.abs(chg).toFixed(Math.abs(chg) < 10 ? 1 : 0)}%`;
+    const better = lowerIsBetter ? chg < 0 : chg > 0;
+    tone = neutral || Math.abs(chg) < 0.5 ? "flat" : better ? "up" : "down";
+  }
   return (
-    <div>
-      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.72rem] text-[color:var(--color-charcoal-soft)]">
-        {series.map((s) => (
-          <span key={s.label} className="inline-flex items-center gap-2">
-            <span className="h-2.5 w-2.5" style={{ background: s.color }} />
-            {s.label}
-          </span>
-        ))}
-        <span className="ml-auto tabular-nums">Top of scale {format(max)}</span>
+    <span
+      className={cn(
+        "shrink-0 px-1.5 py-0.5 text-[0.62rem] font-semibold tabular-nums",
+        tone === "up" && "bg-[color:var(--color-verdant)]/12 text-[color:var(--color-verdant)]",
+        tone === "down" && "bg-[color:var(--color-clay-text)]/12 text-[color:var(--color-clay-text)]",
+        tone === "flat" && "bg-[color:var(--color-stardust)] text-[color:var(--color-charcoal-soft)]"
+      )}
+    >
+      {text}
+    </span>
+  );
+}
+
+export function Kpi({
+  label,
+  value,
+  sub,
+  delta,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  sub?: ReactNode;
+  delta?: ReactNode;
+  tone?: KpiTone;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex min-w-0 flex-col border border-[color:var(--color-rule)] bg-[color:var(--color-white)] px-4 py-3.5",
+        tone === "primary" && "border-l-2 border-l-[color:var(--color-verdant)]",
+        tone === "good" && "border-l-2 border-l-[color:var(--color-aerial)]",
+        tone === "bad" && "border-l-2 border-l-[color:var(--color-clay-text)]"
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[0.56rem] font-semibold uppercase leading-[1.5] tracking-[0.2em] text-[color:var(--color-charcoal-soft)]">{label}</span>
+        {delta}
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-44 w-full" role="img" aria-label="Day by day">
-        {[0.25, 0.5, 0.75].map((f) => (
-          <line key={f} x1={0} x2={W} y1={H * f} y2={H * f} stroke="var(--color-rule)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-        ))}
-        <line x1={0} x2={W} y1={H} y2={H} stroke="var(--color-charcoal)" strokeOpacity={0.3} strokeWidth={1} vectorEffect="non-scaling-stroke" />
-        {rows.map((r, i) =>
-          r.values.map((v, j) => {
-            const h = (v / max) * (H - 2);
-            return (
-              <rect key={`${r.date}-${j}`} x={i * slot + 1 + j * bw} y={H - h} width={bw} height={h} fill={series[j].color}>
-                <title>{`${dayLabel(r.date)} · ${series[j].label}: ${format(v)}`}</title>
-              </rect>
-            );
-          })
-        )}
-      </svg>
-      <div className="mt-2 flex justify-between text-[0.68rem] tabular-nums text-[color:var(--color-charcoal-soft)]">
-        {ticks.map((d) => (
-          <span key={d}>{dayLabel(d)}</span>
-        ))}
-      </div>
+      <p
+        className={cn("mt-1.5 tabular-nums", tone === "bad" && "text-[color:var(--color-clay-text)]")}
+        style={{ fontFamily: "var(--font-serif)", fontSize: "1.45rem", lineHeight: 1.15 }}
+      >
+        {value}
+      </p>
+      {sub != null && <p className="mt-1 text-[0.7rem] leading-[1.45] text-[color:var(--color-charcoal-soft)]">{sub}</p>}
     </div>
   );
 }
 
-/** "+12% vs previous 7 days", green when it moved the right way. */
-export function Delta({
-  now,
-  before,
-  lowerIsBetter = false,
-  label,
-}: {
-  now: number | null;
-  before: number | null;
-  lowerIsBetter?: boolean;
-  label: string;
-}) {
-  if (now == null || before == null) return null;
-  if (before === 0) return <span className="text-[color:var(--color-charcoal-soft)]">{now === 0 ? "No change" : "New"} · {label}</span>;
-  const pc = ((now - before) / Math.abs(before)) * 100;
-  const good = lowerIsBetter ? pc < 0 : pc > 0;
+export function KpiGrid({ children, cols = 6 }: { children: ReactNode; cols?: 4 | 6 }) {
   return (
-    <span>
-      <span
-        className={cn(
-          "font-medium tabular-nums",
-          Math.abs(pc) < 0.5 ? "text-[color:var(--color-charcoal-soft)]" : good ? "text-[color:var(--color-verdant)]" : "text-[color:var(--color-clay-text)]"
-        )}
-      >
-        {pc > 0 ? "+" : ""}
-        {pc.toFixed(Math.abs(pc) < 10 ? 1 : 0)}%
-      </span>{" "}
-      <span className="text-[color:var(--color-charcoal-soft)]">{label}</span>
-    </span>
+    <div className={cn("mb-5 grid grid-cols-2 gap-3 md:grid-cols-3", cols === 6 ? "xl:grid-cols-6" : "xl:grid-cols-4")}>{children}</div>
+  );
+}
+
+/** A row of small figures under the KPI cards (the CRM's "substrip"). */
+export function StatStrip({ items }: { items: { label: string; value: ReactNode; tone?: "bad" | "good" }[] }) {
+  return (
+    <div className="mb-5 flex flex-wrap gap-x-8 gap-y-3 border border-[color:var(--color-rule)] bg-[color:var(--color-white)] px-5 py-3">
+      {items.map((s) => (
+        <div key={s.label} className="flex items-baseline gap-2.5">
+          <span className="text-[0.62rem] uppercase tracking-[0.18em] text-[color:var(--color-charcoal-soft)]">{s.label}</span>
+          <span
+            className={cn(
+              "text-[0.92rem] font-medium tabular-nums",
+              s.tone === "bad" && "text-[color:var(--color-clay-text)]",
+              s.tone === "good" && "text-[color:var(--color-verdant)]"
+            )}
+          >
+            {s.value}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A box with a title and an optional grey note beside it. */
+export function Card({
+  title,
+  note,
+  action,
+  children,
+  flush = false,
+  className,
+}: {
+  title: string;
+  note?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  flush?: boolean;
+  className?: string;
+}) {
+  return (
+    <section className={cn("min-w-0 border border-[color:var(--color-rule)] bg-[color:var(--color-white)]", className)}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[color:var(--color-rule)] px-5 py-3">
+        <h2 className="font-sans text-[0.66rem] font-semibold uppercase leading-[1.65] tracking-[0.2em]">
+          {title}
+          {note && <span className="ml-2 font-normal normal-case tracking-normal text-[color:var(--color-charcoal-soft)]">{note}</span>}
+        </h2>
+        {action}
+      </div>
+      <div className={flush ? "" : "p-5"}>{children}</div>
+    </section>
   );
 }
 
@@ -124,34 +175,122 @@ export function BarList({
   );
 }
 
-/** One step of the ad funnel: its count, the rate from the step before, its cost. */
-export function FunnelStep({
-  label,
-  count,
-  rate,
-  cost,
-  last,
+/** A product picture, or a plain square when Shopify has none. */
+export function Thumb({ src, alt, size = "sm" }: { src: string | null; alt: string; size?: "sm" | "lg" }) {
+  return (
+    <span className={cn("relative block shrink-0 overflow-hidden bg-[color:var(--color-stardust-soft)]", size === "lg" ? "h-16 w-16" : "h-10 w-10")}>
+      {src && (
+        // Shopify's CDN, already sized by the width parameter below.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`${src}${src.includes("?") ? "&" : "?"}width=${size === "lg" ? 160 : 100}`} alt={alt} loading="lazy" className="h-full w-full object-cover" />
+      )}
+    </span>
+  );
+}
+
+/** A list row with a picture, a name and a line under it, and a figure on the right. */
+export function ThumbRow({
+  image,
+  title,
+  line,
+  value,
+  valueNote,
+  danger,
 }: {
-  label: string;
-  count: string;
-  rate?: string | null;
-  cost?: string | null;
-  last?: boolean;
+  image: string | null;
+  title: string;
+  line: string;
+  value: string;
+  valueNote?: string;
+  danger?: boolean;
 }) {
   return (
-    <div className={cn("relative min-w-0 flex-1 px-4 py-4", !last && "border-b border-[color:var(--color-rule)] md:border-b-0 md:border-r")}>
-      <p className="text-[0.58rem] font-medium uppercase tracking-[0.22em] text-[color:var(--color-charcoal-soft)]">{label}</p>
-      <p className="mt-1 tabular-nums" style={{ fontFamily: "var(--font-serif)", fontSize: "1.35rem", lineHeight: 1.15 }}>
-        {count}
+    <li className="flex items-center gap-3 border-b border-[color:var(--color-rule)] py-2.5 last:border-0">
+      <Thumb src={image} alt={title} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[0.84rem]">{title}</p>
+        <p className="text-[0.72rem] text-[color:var(--color-charcoal-soft)]">{line}</p>
+      </div>
+      <div className="shrink-0 text-right">
+        <p className={cn("text-[0.86rem] font-medium tabular-nums", danger && "text-[color:var(--color-clay-text)]")}>{value}</p>
+        {valueNote && <p className="text-[0.68rem] text-[color:var(--color-charcoal-soft)]">{valueNote}</p>}
+      </div>
+    </li>
+  );
+}
+
+const RATE_TONE = {
+  ok: "border-[color:var(--color-verdant)] bg-[color:var(--color-verdant)]/8",
+  warn: "border-[color:var(--color-clay)] bg-[color:var(--color-clay)]/8",
+  bad: "border-[color:var(--color-clay-text)] bg-[color:var(--color-clay-text)]/10",
+  na: "border-[color:var(--color-rule)]",
+};
+const rateTone = (v: number | null, good: number, ok: number) => (v == null ? "na" : v >= good ? "ok" : v >= ok ? "warn" : "bad");
+
+/** One headline rate in the funnel card, coloured against the CRM's thresholds. */
+export function RateChip({ label, value, hint, good, ok }: { label: string; value: number | null; hint: string; good: number; ok: number }) {
+  return (
+    <div className={cn("border-l-2 px-4 py-3", RATE_TONE[rateTone(value, good, ok)])}>
+      <p className="tabular-nums" style={{ fontFamily: "var(--font-serif)", fontSize: "1.3rem", lineHeight: 1.15 }}>
+        {pct(value)}
       </p>
-      <p className="mt-1 text-[0.72rem] tabular-nums text-[color:var(--color-charcoal-soft)]">
-        {rate ? <span className="font-medium text-[color:var(--color-charcoal)]">{rate}</span> : null}
-        {rate && cost ? " · " : null}
-        {cost}
+      <p className="mt-0.5 text-[0.72rem] font-medium">{label}</p>
+      <p className="text-[0.66rem] text-[color:var(--color-charcoal-soft)]">
+        {hint} · good from {good}%
       </p>
     </div>
   );
 }
 
-export const th = "px-4 py-2.5 text-left text-[0.58rem] font-semibold uppercase tracking-[0.2em] text-[color:var(--color-charcoal-soft)]";
-export const td = "px-4 py-2.5 align-top tabular-nums";
+/**
+ * The funnel's steps as bars (square-root scaled, so the small late steps
+ * stay visible), each with the share of the step before and its cost.
+ */
+export function FunnelBars({ steps }: { steps: { name: string; count: number; cost?: string | null; color: string }[] }) {
+  const first = Math.max(1, steps[0]?.count ?? 0);
+  return (
+    <ol className="space-y-3.5">
+      {steps.map((s, i) => {
+        const prev = i > 0 ? steps[i - 1].count : null;
+        const conv = prev ? (s.count / prev) * 100 : null;
+        const w = Math.max(3, Math.round(Math.sqrt(Math.max(0, s.count) / first) * 100));
+        return (
+          <li key={s.name}>
+            <div className="flex items-baseline justify-between gap-3 text-[0.82rem]">
+              <span>{s.name}</span>
+              <span className="font-medium tabular-nums">{count(s.count)}</span>
+            </div>
+            <div className="mt-1.5 h-2.5 bg-[color:var(--color-stardust-soft)]">
+              <div className="h-full" style={{ width: `${w}%`, background: s.color }} />
+            </div>
+            <div className="mt-1 flex justify-between gap-3 text-[0.7rem] tabular-nums text-[color:var(--color-charcoal-soft)]">
+              <span>{conv != null ? `${pct(conv)} of previous` : ""}</span>
+              <span>{s.cost ?? ""}</span>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** A small labelled figure in a grid (the CRM's "Efficiency" card). */
+export function Mini({ label, value, tone }: { label: string; value: ReactNode; tone?: "good" | "bad" }) {
+  return (
+    <div className="border border-[color:var(--color-rule)] px-3.5 py-3">
+      <p className="text-[0.56rem] font-semibold uppercase tracking-[0.18em] text-[color:var(--color-charcoal-soft)]">{label}</p>
+      <p
+        className={cn(
+          "mt-1 text-[1rem] font-medium tabular-nums",
+          tone === "good" && "text-[color:var(--color-verdant)]",
+          tone === "bad" && "text-[color:var(--color-clay-text)]"
+        )}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}
+
+export const prevMoney = (v: number | null | undefined) => (v == null ? undefined : `prev ${money(v)}`);
+export const prevCount = (v: number | null | undefined) => (v == null ? undefined : `prev ${count(v)}`);

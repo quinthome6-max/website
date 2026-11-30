@@ -148,7 +148,7 @@ async function OrderFigures() {
 }
 
 async function SalesFigures() {
-  const week = salesRange("7d");
+  const week = salesRange({ range: "7d" });
   const res = await storeSales(week.since, week.until);
   if (!res.ok) return <Unavailable what="sales (Shopify did not answer)" />;
   const today = res.data.daily[res.data.daily.length - 1];
