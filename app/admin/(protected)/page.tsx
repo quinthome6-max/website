@@ -10,10 +10,13 @@ import { listCheckouts } from "@/lib/abandoned/store";
 import { reviewsForAdmin } from "@/lib/reviews/store";
 import { joinedThisWeek, listSubscribers, newsletterAvailable } from "@/lib/newsletter/store";
 import { listManualInvoices, manualInvoicesAvailable } from "@/lib/admin/invoices/store";
+import { salesRange } from "@/lib/admin/sales/range";
+import { storeSales } from "@/lib/admin/sales/shopify";
 import { Box, btn, Figure, PageHeader, StatusBadge, Tile } from "@/components/admin/ui";
 import {
   IconCard,
   IconCart,
+  IconChart,
   IconGift,
   IconInvoice,
   IconMail,
@@ -65,6 +68,9 @@ export default async function Dashboard() {
       />
 
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <Tile href="/admin/sales?view=overview&range=7d" icon={<IconChart />} title="Sales" blurb="Store sales against Meta ad spend, best sellers and buyers." cta="Open sales">
+          <Suspense fallback={<Loading n={2} />}><SalesFigures /></Suspense>
+        </Tile>
         <Tile href="/admin/orders" icon={<IconReceipt />} title="Orders & GST" blurb="Paid orders, their GST split and tax invoices." cta="Open orders">
           <Suspense fallback={<Loading n={2} />}><OrderFigures /></Suspense>
         </Tile>
@@ -137,6 +143,19 @@ async function OrderFigures() {
     <>
       <Figure label="Paid orders" value={invoices.length} hint={latest ? `Latest ${DAY.format(new Date(latest.createdAt))}` : undefined} />
       <Figure label="Collected" value={rupees(collected)} />
+    </>
+  );
+}
+
+async function SalesFigures() {
+  const week = salesRange("7d");
+  const res = await storeSales(week.since, week.until);
+  if (!res.ok) return <Unavailable what="sales (Shopify did not answer)" />;
+  const today = res.data.daily[res.data.daily.length - 1];
+  return (
+    <>
+      <Figure label="Last 7 days" value={rupees(res.data.sales)} hint={`${res.data.orders} orders`} />
+      <Figure label="Today" value={rupees(today?.sales ?? 0)} hint={`${today?.orders ?? 0} orders`} />
     </>
   );
 }

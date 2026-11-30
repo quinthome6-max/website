@@ -85,3 +85,6 @@ export const IconSearch = (p: P) => (
 export const IconX = (p: P) => (
   <Icon {...p}><path d="M6 6l12 12M18 6 6 18" /></Icon>
 );
+export const IconChart = (p: P) => (
+  <Icon {...p}><path d="M3.5 20.5h17" /><path d="M6.5 16.5v-5M11 16.5V7.5M15.5 16.5v-7M20 16.5V4.5" /></Icon>
+);

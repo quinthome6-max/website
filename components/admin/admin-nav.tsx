@@ -8,6 +8,7 @@ import { Logo } from "@/components/brand/logo";
 import {
   IconCard,
   IconCart,
+  IconChart,
   IconMail,
   IconDashboard,
   IconGift,
@@ -30,6 +31,7 @@ interface Item {
 
 const ITEMS: Item[] = [
   { href: "/admin", label: "Dashboard", icon: <IconDashboard />, staffOnly: true },
+  { href: "/admin/sales", label: "Sales", icon: <IconChart />, staffOnly: true },
   { href: "/admin/orders", label: "Orders & GST", icon: <IconReceipt />, also: ["/admin/invoice"], staffOnly: true },
   { href: "/admin/quotes", label: "Quotations", icon: <IconQuote />, staffOnly: true },
   { href: "/admin/invoices", label: "Manual invoices", icon: <IconInvoice />, staffOnly: true },
