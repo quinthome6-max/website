@@ -10,27 +10,28 @@ import {
   type ArchiveEntry,
   type FilingReport,
 } from "@/lib/admin/invoice-archive/types";
+import { formatINR } from "@/lib/admin/quotes/calc";
 import { zip, type ZipFile } from "@/lib/zip";
 import { cn } from "@/lib/utils";
-import { btn, Notice } from "./ui";
-import { IconDownload } from "./icons";
+import { btn } from "./ui";
+import { IconDown, IconDownload, IconFolder } from "./icons";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 type Phase =
-  | { kind: "checking" }
+  | { kind: "idle" }
   | { kind: "filing"; filed: number; remaining: number }
-  | { kind: "done"; filed: number; updated: number }
   | { kind: "error"; message: string };
 
 /**
  * Files anything new as soon as the folders page opens, a batch at a time,
- * and refreshes the folders as it goes.
+ * and refreshes the folders as it goes. Quiet unless it is busy or something
+ * needs the owner: an order whose invoice can't be issued, or a failure.
  */
 export function FilingStatus() {
   const router = useRouter();
-  const [phase, setPhase] = useState<Phase>({ kind: "checking" });
+  const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [held, setHeld] = useState<FilingReport["held"]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const [run, setRun] = useState(0);
@@ -39,14 +40,13 @@ export function FilingStatus() {
     let alive = true;
     (async () => {
       let filed = 0;
-      let updated = 0;
       let waits = 0;
       for (let round = 0; round < 60 && alive; round++) {
         let r: FilingReport;
         try {
           const res = await fetch("/api/admin/invoice-archive/sync", { method: "POST", cache: "no-store" });
           if (res.status === 401) throw new Error("You are signed out. Reload the page and sign in again.");
-          if (!res.ok) throw new Error(`The server answered ${res.status}. Try again in a minute.`);
+          if (!res.ok) throw new Error(`The server answered ${res.status}.`);
           r = (await res.json()) as FilingReport;
         } catch (e) {
           if (alive) setPhase({ kind: "error", message: e instanceof Error ? e.message : String(e) });
@@ -54,16 +54,15 @@ export function FilingStatus() {
         }
         if (!alive) return;
         if (r.busy) {
-          // Another tab, or the daily run, is filing: wait for it.
+          // Another tab, or the nightly run, is filing: wait for it.
           if (++waits > 15) {
-            setPhase({ kind: "error", message: "Another filing run is still going. Check again in a minute." });
+            setPhase({ kind: "error", message: "Another filing run is still going." });
             return;
           }
           await sleep(4000);
           continue;
         }
         filed += r.filed;
-        updated += r.updated;
         setHeld(r.held);
         setErrors(r.errors);
         if (r.filed || r.updated) router.refresh();
@@ -71,7 +70,7 @@ export function FilingStatus() {
           setPhase({ kind: "filing", filed, remaining: r.remaining });
           continue;
         }
-        setPhase({ kind: "done", filed, updated });
+        setPhase({ kind: "idle" });
         return;
       }
     })();
@@ -80,73 +79,47 @@ export function FilingStatus() {
     };
   }, [run, router]);
 
-  const again = (
+  const retry = (
     <button
       type="button"
-      className={btn.quiet}
+      className="underline underline-offset-4"
       onClick={() => {
-        setPhase({ kind: "checking" });
+        setPhase({ kind: "idle" });
         setRun((n) => n + 1);
       }}
     >
-      Check again
+      Try again
     </button>
   );
 
+  const problem = phase.kind === "error" ? phase.message : errors.length ? `${plural(errors.length, "invoice")} could not be filed.` : null;
+
   return (
-    <div aria-live="polite">
-      {phase.kind === "checking" && (
-        <p className="mb-6 flex items-center gap-2 text-[0.8rem] text-[color:var(--color-charcoal-soft)]">
+    <div aria-live="polite" className="mb-5 space-y-2 text-[0.8rem] empty:hidden">
+      {phase.kind === "filing" && (
+        <p className="flex items-center gap-2 text-[color:var(--color-charcoal-soft)]">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[color:var(--color-aerial)]" />
-          Checking for new invoices to file…
+          Filing new invoices: {phase.remaining} to go. Keep this page open.
         </p>
       )}
-      {phase.kind === "filing" && (
-        <Notice title={`Filing invoices: ${phase.filed} done, ${phase.remaining} to go`}>
-          Each one is saved as a PDF in its month. Keep this page open until it finishes.
-        </Notice>
-      )}
-      {phase.kind === "done" && (
-        <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8rem] text-[color:var(--color-charcoal-soft)]">
-          <span>
-            {phase.filed
-              ? `Filed ${plural(phase.filed, "new invoice")}. Every invoice is in its folder.`
-              : "Every invoice is in its folder."}
-          </span>
-          {again}
-        </div>
-      )}
-      {phase.kind === "error" && (
-        <Notice title="Invoices could not be filed just now" tone="warn">
-          <p>{phase.message}</p>
-          <div className="mt-2">{again}</div>
-        </Notice>
+      {problem && (
+        <p className="text-[color:var(--color-clay-text)]">
+          {problem} {retry}
+        </p>
       )}
       {held.length > 0 && (
-        <Notice title={`${plural(held.length, "website order")} can't be filed until fixed`} tone="warn">
-          <p>The same checks keep these invoices out of the order email. Open one to see what needs fixing.</p>
-          <ul className="mt-2 space-y-1">
-            {held.slice(0, 12).map((h) => (
-              <li key={h.href}>
-                <Link href={h.href} className="font-medium text-[color:var(--color-charcoal)] underline underline-offset-4">
-                  {h.label}
-                </Link>{" "}
-                · {h.reason}
-              </li>
-            ))}
-            {held.length > 12 && <li>and {held.length - 12} more</li>}
-          </ul>
-        </Notice>
-      )}
-      {errors.length > 0 && phase.kind !== "error" && (
-        <Notice title="Some invoices could not be filed" tone="warn">
-          <ul className="space-y-1">
-            {errors.slice(0, 8).map((e, i) => (
-              <li key={i}>{e}</li>
-            ))}
-          </ul>
-          <div className="mt-2">{again}</div>
-        </Notice>
+        <p className="text-[color:var(--color-clay-text)]">
+          Not in the folders until their invoice is fixed:{" "}
+          {held.slice(0, 8).map((h, i) => (
+            <span key={h.href}>
+              {i > 0 && ", "}
+              <Link href={h.href} className="underline underline-offset-4" title={h.reason}>
+                {h.label}
+              </Link>
+            </span>
+          ))}
+          {held.length > 8 && ` and ${held.length - 8} more`}
+        </p>
       )}
     </div>
   );
@@ -163,27 +136,16 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-/** A BOM, so Excel reads the file as UTF-8 and buyers' names come out right. */
-const csvBlob = (entries: ArchiveEntry[]) => new Blob(["﻿" + archiveCsv(entries)], { type: "text/csv;charset=utf-8" });
-
 /**
- * The month for the CA: one ZIP of every PDF plus the summary sheet, put
- * together in the browser from the filed copies.
+ * The month for the CA: one ZIP of every PDF, plus a summary sheet of each
+ * invoice's GST, put together in the browser from the filed copies.
  */
-export function MonthDownloads({
-  month,
-  entries,
-  compact = false,
-}: {
-  month: string;
-  entries: ArchiveEntry[];
-  compact?: boolean;
-}) {
+function MonthZip({ month, entries }: { month: string; entries: ArchiveEntry[] }) {
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const label = monthLabel(month).replace(/\s+/g, "-");
 
-  async function downloadZip() {
+  async function download() {
     setError(null);
     setProgress(0);
     const list = [...entries].sort(byDate);
@@ -220,7 +182,8 @@ export function MonthDownloads({
       seen.set(f.name, n);
       return n === 1 ? f : { ...f, name: f.name.replace(/\.pdf$/, `-${n}.pdf`) };
     });
-    const csv = new Uint8Array(await csvBlob(entries).arrayBuffer());
+    // A BOM, so Excel reads the sheet as UTF-8 and buyers' names come out right.
+    const csv = new TextEncoder().encode("﻿" + archiveCsv(entries));
     save(
       new Blob([zip([...named, { name: `Summary-${label}.csv`, data: csv }])], { type: "application/zip" }),
       `Quint-Home-Invoices-${label}.zip`
@@ -228,33 +191,110 @@ export function MonthDownloads({
     setProgress(null);
   }
 
-  const busy = progress !== null;
-  const zipLabel = busy ? `Preparing ${progress} of ${entries.length}…` : compact ? "ZIP" : "Download month (ZIP)";
+  return (
+    <div className="flex flex-col items-end">
+      <button
+        type="button"
+        onClick={download}
+        disabled={progress !== null || entries.length === 0}
+        className={cn(btn.secondary, "whitespace-nowrap px-3 sm:px-5")}
+        title={`Every invoice PDF for ${monthLabel(month)} in one ZIP`}
+      >
+        <IconDownload />{" "}
+        {progress !== null ? (
+          `${progress} of ${entries.length}…`
+        ) : (
+          <>
+            <span className="sm:hidden">ZIP</span>
+            <span className="hidden sm:inline">Download ZIP</span>
+          </>
+        )}
+      </button>
+      {error && <p className="mt-2 max-w-[40ch] text-right text-[0.74rem] text-[color:var(--color-clay-text)]">{error}</p>}
+    </div>
+  );
+}
+
+const DAY = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", timeZone: "Asia/Kolkata" });
+const day = (iso: string) => DAY.format(new Date(`${iso}T12:00:00+05:30`));
+
+/**
+ * Every month with invoices, newest first: open one to see its invoices, or
+ * download the whole month as a ZIP.
+ */
+export function MonthFolders({ months }: { months: { month: string; entries: ArchiveEntry[] }[] }) {
+  const [open, setOpen] = useState<Set<string>>(() => new Set(months.slice(0, 1).map((m) => m.month)));
+  const toggle = (month: string) =>
+    setOpen((s) => {
+      const n = new Set(s);
+      if (n.has(month)) n.delete(month);
+      else n.add(month);
+      return n;
+    });
 
   return (
-    <div className={cn("flex flex-col", compact ? "items-end" : "items-start")}>
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={downloadZip}
-          disabled={busy || entries.length === 0}
-          className={compact ? btn.quiet : btn.primary}
-          title={`Every PDF for ${monthLabel(month)} and a summary sheet, in one ZIP`}
-        >
-          <IconDownload /> {zipLabel}
-        </button>
-        {!compact && (
-          <button
-            type="button"
-            onClick={() => save(csvBlob(entries), `Quint-Home-Invoices-${label}.csv`)}
-            disabled={entries.length === 0}
-            className={btn.secondary}
-          >
-            <IconDownload /> Summary (CSV)
-          </button>
-        )}
-      </div>
-      {error && <p className="mt-2 max-w-[40ch] text-[0.74rem] text-[color:var(--color-clay-text)]">{error}</p>}
+    <div className="divide-y divide-[color:var(--color-rule)] border border-[color:var(--color-rule)] bg-[color:var(--color-white)]">
+      {months.map(({ month, entries }) => {
+        const isOpen = open.has(month);
+        const list = [...entries].sort(byDate);
+        return (
+          <section key={month}>
+            <div className="flex items-center justify-between gap-4 px-4 py-4 sm:px-5">
+              <button
+                type="button"
+                onClick={() => toggle(month)}
+                aria-expanded={isOpen}
+                aria-controls={`month-${month}`}
+                className="flex min-w-0 flex-1 items-center gap-3 text-left"
+              >
+                <span className="hidden h-9 w-9 shrink-0 items-center justify-center bg-[color:var(--color-stardust-soft)] text-[color:var(--color-verdant)] sm:flex">
+                  <IconFolder />
+                </span>
+                <span className="min-w-0">
+                  <span className="block whitespace-nowrap text-[1.05rem] leading-tight" style={{ fontFamily: "var(--font-serif)" }}>
+                    {monthLabel(month)}
+                  </span>
+                  <span className="block text-[0.76rem] text-[color:var(--color-charcoal-soft)]">{plural(entries.length, "invoice")}</span>
+                </span>
+                <IconDown className={cn("ml-1 shrink-0 text-[color:var(--color-charcoal-soft)] transition-transform", isOpen && "rotate-180")} />
+              </button>
+              <MonthZip month={month} entries={entries} />
+            </div>
+
+            {isOpen && (
+              <ul id={`month-${month}`} className="border-t border-[color:var(--color-rule-soft)] pb-2">
+                {list.map((e) => {
+                  const note = /refund|cancel/i.test(e.status) ? e.status : null;
+                  return (
+                    <li
+                      key={e.id}
+                      className="grid grid-cols-[4.5rem_1fr_auto_auto] items-center gap-x-4 px-4 py-2.5 text-[0.84rem] hover:bg-[color:var(--color-ivory)] sm:grid-cols-[7rem_4.5rem_1fr_auto_auto] sm:px-5"
+                    >
+                      <span className="hidden font-medium tabular-nums sm:block">{e.number}</span>
+                      <span className="text-[color:var(--color-charcoal-soft)] tabular-nums">{day(e.date)}</span>
+                      <span className="min-w-0 truncate">
+                        <span className="font-medium tabular-nums sm:hidden">{e.number} · </span>
+                        {e.buyer}
+                        {note && <span className="ml-2 text-[0.74rem] text-[color:var(--color-clay-text)]">{note}</span>}
+                      </span>
+                      <span className={cn("text-right tabular-nums", note === "Cancelled" && "line-through text-[color:var(--color-charcoal-soft)]")}>
+                        {formatINR(e.total)}
+                      </span>
+                      <a
+                        href={`/api/admin/invoice-archive/pdf?id=${e.id}`}
+                        className={btn.quiet}
+                        title={`Download invoice ${e.number}`}
+                      >
+                        <IconDownload /> <span className="sr-only">Download invoice {e.number}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }

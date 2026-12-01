@@ -33,11 +33,6 @@ const inCloud = redisConfigured && blobConnected;
 const onDisk = !inCloud && !process.env.VERCEL;
 
 export const archiveAvailable = inCloud || onDisk;
-/** For saying what is missing when it isn't available. */
-export const archiveFilesAvailable = blobConnected || onDisk;
-export const archiveIndexAvailable = redisConfigured || onDisk;
-/** A local build, keeping both under .data. */
-export const archiveOnDisk = onDisk;
 
 const MONTH_KEY = (m: string) => `qh:invarch:m:${m}`;
 const WHERE = "qh:invarch:where";
