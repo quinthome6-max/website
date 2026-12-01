@@ -78,6 +78,25 @@ function partyBlock(title: string, c: InvoiceCustomer): string {
 }
 
 /**
+ * The B2B sales terms, in the owner's words: first pasted into an invoice's
+ * notes on 1 Dec 2026, now printed on every B2B invoice (a buyer with a
+ * GSTIN) beside the general terms, as one section in two parts. Where the
+ * two differ (48 hours to report transit damage here, 3 days there), both
+ * stand as the owner wrote them.
+ */
+const B2B_TERMS: { label: string; text: string }[] = [
+  { label: "Payment terms", text: "Payment shall be made as per the agreed payment terms mentioned on this invoice. Any credit facility, if approved, shall be subject to prior written agreement with Quint Home." },
+  { label: "Delivery & inspection", text: "The buyer shall inspect the goods upon delivery and notify Quint Home in writing of any visible transit damage, shortage or discrepancy within 48 hours of receipt, along with supporting photographs or videos." },
+  { label: "Returns & exchanges", text: "All B2B sales are final. Goods once sold shall not be accepted for return or exchange unless the product is defective, damaged in transit or supplied incorrectly, subject to verification and applicable law." },
+  { label: "Product warranty", text: "Electrical and electronic products, including waterless aroma diffusers, are covered only under the applicable product warranty, if any, as communicated at the time of purchase. Warranty does not cover damage caused by mishandling, misuse, unauthorised repairs, improper voltage or normal wear and tear." },
+  { label: "Fragrance oils & consumables", text: "Fragrance oils, reed diffuser solutions and other consumable products are non-returnable once opened, used or tampered with, except in cases of verified manufacturing defects or incorrect supply." },
+  { label: "Product usage", text: "Buyers must follow the product instructions and safety guidelines provided with the products. Quint Home shall not be responsible for damage resulting from improper installation, handling, storage or use contrary to the supplied instructions." },
+  { label: "Title & ownership", text: "Ownership of the goods shall transfer to the buyer upon receipt of full payment, subject to applicable law." },
+  { label: "Resale", text: "The buyer shall ensure that products are stored, displayed and sold in their original packaging and with the supplied product information and safety instructions intact." },
+  { label: "Taxes", text: "GST has been charged at the applicable rates. Any applicable tax adjustments shall be made in accordance with GST laws." },
+];
+
+/**
  * Printed on every tax invoice, as the owner sent them on 1 Dec 2026. They
  * repeat quinthome.in/shipping, so a change to one is a change to both: the
  * report window (3 days of delivery) and the 12-month warranty match it.
@@ -295,6 +314,9 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
   .terms h4{font-size:8.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--charcoal-soft);margin:0 0 6px;font-weight:600}
   .terms ol{margin:0;padding-left:16px;font-size:10px;line-height:1.55;color:var(--charcoal-soft)}
   .terms li{margin:0 0 2px;padding-left:2px}
+  .terms h5{font-size:9.5px;font-weight:600;color:var(--charcoal);margin:10px 0 4px}
+  .terms h4 + h5{margin-top:2px}
+  .terms strong{font-weight:600;color:var(--charcoal)}
   .tablewrap table{position:relative;z-index:1;background:transparent}
   .tablewrap tbody tr:nth-child(even){background:rgba(250,248,243,.72)}
 
@@ -340,7 +362,8 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
     thead{display:table-header-group}
     tr{break-inside:avoid}
     .masthead,.parties,.meta{break-inside:avoid}
-    .foot,.terms,footer,.computer{break-inside:avoid}
+    .foot,footer,.computer,.terms li{break-inside:avoid}
+    .terms h4,.terms h5{break-after:avoid}
     @page{size:A4;margin:12mm 10mm}
   }
 </style></head><body><div class="sheet">
@@ -439,7 +462,12 @@ ${stampWord ? `<span class="paid${stamp === "paid" ? "" : " " + stamp}" aria-hid
 </div>
 
 ${noteLines.length ? `<div class="notes"><h4>Notes</h4>${noteLines.map((l) => `<p>${richLine(l)}</p>`).join("")}</div>` : ""}
-<div class="terms"><h4>Terms &amp; Conditions</h4><ol>${invoiceTerms(b2b).map((t) => `<li>${esc(t)}</li>`).join("")}</ol></div>
+<div class="terms"><h4>Terms &amp; Conditions</h4>${
+  b2b
+    ? `<h5>B2B sales</h5><ol>${B2B_TERMS.map((t) => `<li><strong>${esc(t.label)}:</strong> ${esc(t.text)}</li>`).join("")}</ol>
+  <h5>General</h5>`
+    : ""
+}<ol>${invoiceTerms(b2b).map((t) => `<li>${esc(t)}</li>`).join("")}</ol></div>
 <footer>
   <div><strong>Thank you for your business.</strong><br />
     Questions? ${esc(SUPPLIER.email)}</div>

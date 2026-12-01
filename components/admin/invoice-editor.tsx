@@ -274,7 +274,7 @@ export function InvoiceEditor({
                 <Field
                   label="Printed under the totals"
                   hint={
-                    <>Payment terms, bank details, one per line. The terms &amp; conditions are printed on every invoice already.</>
+                    <>Payment terms, bank details, one per line. The terms &amp; conditions print on every invoice already, and the B2B terms on every invoice to a buyer with a GSTIN, so don&rsquo;t paste them here.</>
                   }
                 >
                   <textarea rows={4} className={field} value={inv.notes} onChange={(e) => update((d) => ({ ...d, notes: e.target.value }))} />
