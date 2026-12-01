@@ -37,14 +37,11 @@ async function launch(): Promise<Browser> {
   return puppeteer.launch({ executablePath: local, headless: true });
 }
 
-/**
- * A4 PDF of an HTML document, once its fonts have loaded. `scale` shrinks the
- * page contents (1 = as the browser prints it).
- */
-export async function htmlToPdf(html: string, { scale = 1 }: { scale?: number } = {}): Promise<Buffer> {
-  const browser = await launch();
+export type RenderPdf = (html: string, opts?: { scale?: number }) => Promise<Buffer>;
+
+async function print(browser: Browser, html: string, scale: number): Promise<Buffer> {
+  const page = await browser.newPage();
   try {
-    const page = await browser.newPage();
     // The invoice takes its typefaces from Google Fonts; printing before they
     // arrive would set it in a fallback face. So: load, a quiet network, and
     // the fonts declared ready.
@@ -59,6 +56,27 @@ export async function htmlToPdf(html: string, { scale = 1 }: { scale?: number } 
     });
     return Buffer.from(pdf);
   } finally {
+    await page.close().catch(() => undefined);
+  }
+}
+
+/**
+ * Several PDFs from one browser, for batch work (filing a month of invoices):
+ * starting Chromium is the slow part, so it is started once.
+ */
+export async function withPdfRenderer<T>(work: (render: RenderPdf) => Promise<T>): Promise<T> {
+  const browser = await launch();
+  try {
+    return await work((html, { scale = 1 } = {}) => print(browser, html, scale));
+  } finally {
     await browser.close();
   }
+}
+
+/**
+ * A4 PDF of an HTML document, once its fonts have loaded. `scale` shrinks the
+ * page contents (1 = as the browser prints it).
+ */
+export async function htmlToPdf(html: string, { scale = 1 }: { scale?: number } = {}): Promise<Buffer> {
+  return withPdfRenderer((render) => render(html, { scale }));
 }

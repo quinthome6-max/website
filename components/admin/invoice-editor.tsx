@@ -53,11 +53,15 @@ export function InvoiceEditor({
   saved: savedInitially,
   catalogue,
   notice,
+  supplierStreet,
 }: {
   initial: ManualInvoiceInput;
   saved?: Saved;
   catalogue: CatalogueItem[];
   notice?: string;
+  /** The supplier's street lines for a business buyer, which only the server
+   *  can read, so the preview matches the PDF. */
+  supplierStreet: string[];
 }) {
   const [inv, setInv] = useState<ManualInvoiceInput>(initial);
   const [saved, setSaved] = useState<Saved | null>(savedInitially ?? null);
@@ -156,8 +160,8 @@ export function InvoiceEditor({
 
   const preview = useMemo(() => {
     if (view !== "preview") return "";
-    return manualInvoiceHtml({ ...inv, number: saved?.number ?? "", status });
-  }, [view, inv, saved, status]);
+    return manualInvoiceHtml({ ...inv, number: saved?.number ?? "", status }, { supplierStreet });
+  }, [view, inv, saved, status, supplierStreet]);
 
   const label = INVOICE_STATUSES.find((s) => s.value === status)?.label;
 

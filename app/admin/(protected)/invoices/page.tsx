@@ -4,7 +4,7 @@ import { listManualInvoices, manualInvoicesAvailable } from "@/lib/admin/invoice
 import { INVOICE_STATUSES, type InvoiceStatus } from "@/lib/admin/invoices/types";
 import { calcQuote, formatINR } from "@/lib/admin/quotes/calc";
 import { Box, btn, Figure, Notice, PageHeader, StatusBadge } from "@/components/admin/ui";
-import { IconDownload, IconPlus, IconSearch } from "@/components/admin/icons";
+import { IconDownload, IconFolder, IconPlus, IconSearch } from "@/components/admin/icons";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -73,6 +73,9 @@ export default async function InvoicesPage({
         description="For orders taken on WhatsApp, by phone or from a quotation. Website orders are invoiced under Orders & GST; these run in their own series, MI/26-27/0001."
         actions={
           <>
+            <Link href="/admin/invoice-folders" className={btn.secondary}>
+              <IconFolder /> Invoice folders
+            </Link>
             {issued.length > 0 && (
               <a href="/api/admin/manual-invoices-csv" className={btn.secondary}>
                 <IconDownload /> Export for GST

@@ -50,8 +50,12 @@ const nextConfig: NextConfig = {
     "/api/payu/webhook": ["./node_modules/@sparticuz/chromium/bin/**/*"],
     "/api/admin/payu/recover": ["./node_modules/@sparticuz/chromium/bin/**/*"],
     "/api/admin/order-email": ["./node_modules/@sparticuz/chromium/bin/**/*"],
-    // Quotations, printed to PDF the same way (lib/admin/quotes).
+    // Quotations and manual invoices, printed to PDF the same way.
     "/api/admin/quote-pdf": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+    "/api/admin/manual-invoice-pdf": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+    // Filing invoices into the month folders (lib/admin/invoice-archive).
+    "/api/admin/invoice-archive/sync": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+    "/api/cron/file-invoices": ["./node_modules/@sparticuz/chromium/bin/**/*"],
   },
   // pdf.quinthome.in serves the invoice back office. A rewrite rather than a
   // second deployment: one project, one set of environment variables, and no

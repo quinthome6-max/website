@@ -110,10 +110,19 @@ export function toInvoice(inv: Renderable): Invoice {
   };
 }
 
-export function manualInvoiceHtml(inv: Renderable, opts: { autoPrint?: boolean } = {}): string {
+export function manualInvoiceHtml(
+  inv: Renderable,
+  opts: { autoPrint?: boolean; supplierStreet?: string[] } = {}
+): string {
   const status = inv.status ?? "draft";
   const stamp = status === "draft" ? "draft" : status === "cancelled" ? "cancelled" : inv.paid ? "paid" : "none";
-  return invoiceHtml(toInvoice(inv), { autoPrint: opts.autoPrint, stamp, orderLabel: "Reference", notes: inv.notes });
+  return invoiceHtml(toInvoice(inv), {
+    autoPrint: opts.autoPrint,
+    stamp,
+    orderLabel: "Reference",
+    notes: inv.notes,
+    supplierStreet: opts.supplierStreet,
+  });
 }
 
 export function manualInvoiceFilename(inv: Renderable): string {

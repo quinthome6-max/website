@@ -112,6 +112,8 @@ interface RawOrder {
   tags?: string;
   order_number: number;
   created_at: string;
+  /** "paid", "partially_refunded", "refunded", "pending"… */
+  financial_status?: string | null;
   currency: string;
   email?: string | null;
   phone?: string | null;
@@ -353,6 +355,53 @@ export async function listInvoices(limit = 50): Promise<Invoice[]> {
   );
   const listPriceFor = await listPriceResolver();
   return data.orders.map((o) => toInvoice(o, listPriceFor));
+}
+
+/**
+ * Every page of a list, following Shopify's cursor (the Link header's
+ * rel="next"), which is the only paging the REST API keeps stable.
+ */
+async function adminGetAll<T>(path: string, key: string, maxPages = 40): Promise<T[]> {
+  if (!adminConfigured) {
+    throw new Error("Shopify Admin API is not configured (missing SHOPIFY_ADMIN_TOKEN).");
+  }
+  const out: T[] = [];
+  let url = `https://${DOMAIN}/admin/api/${VERSION}/${path}`;
+  for (let page = 0; url && page < maxPages; page++) {
+    const res = await fetch(url, {
+      headers: { "X-Shopify-Access-Token": ADMIN_TOKEN as string },
+      cache: "no-store",
+    });
+    const body = await res.text();
+    if (!res.ok) throw new Error(`Shopify Admin ${path} ${res.status}: ${body.slice(0, 300)}`);
+    out.push(...((JSON.parse(body) as Record<string, T[]>)[key] ?? []));
+    const next = /<([^>]+)>;\s*rel="next"/.exec(res.headers.get("link") ?? "")?.[1] ?? "";
+    // The token goes with every request: only ever to the shop itself.
+    url = next && new URL(next).host === DOMAIN ? next : "";
+  }
+  return out;
+}
+
+/** Orders that were charged: their invoices were issued, refunded since or not. */
+const CHARGED = new Set(["paid", "partially_refunded", "refunded"]);
+
+/**
+ * Every order charged since a moment, for filing its invoice: paid ones, and
+ * those refunded since, whose invoice was issued all the same (the refund is
+ * the accountant's credit note). Note Shopify only lets this connection read
+ * the last 60 days of orders.
+ */
+export async function listChargedInvoicesSince(
+  sinceIso: string
+): Promise<{ invoice: Invoice; financialStatus: string }[]> {
+  const orders = await adminGetAll<RawOrder>(
+    `orders.json?status=any&created_at_min=${encodeURIComponent(sinceIso)}&limit=250`,
+    "orders"
+  );
+  const listPriceFor = await listPriceResolver();
+  return orders
+    .filter((o) => CHARGED.has(o.financial_status ?? ""))
+    .map((o) => ({ invoice: toInvoice(o, listPriceFor), financialStatus: o.financial_status as string }));
 }
 
 /** One order by its Shopify order number, e.g. 1012. */

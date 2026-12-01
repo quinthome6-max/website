@@ -1,5 +1,5 @@
 import type { Invoice, InvoiceCustomer } from "./orders";
-import { SUPPLIER, supplierAddressLines, supplierGaps } from "./supplier";
+import { SUPPLIER, supplierAddressLines, supplierGaps, supplierStreetLines } from "./supplier";
 import { amountInWords } from "./words";
 import { giftDisplayTitle } from "@/lib/cart-gift";
 
@@ -86,6 +86,10 @@ export interface InvoiceHtmlOptions {
   orderLabel?: string;
   /** Printed under the totals: payment terms, bank details. One per line. */
   notes?: string;
+  /** The supplier's street lines for a business buyer. Read on the server
+   *  when left out; the invoice editor's preview, drawn in the browser where
+   *  they can't be read, is handed them by its page. */
+  supplierStreet?: string[];
 }
 
 export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string {
@@ -94,6 +98,10 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
   const stampWord = { paid: "PAID", draft: "DRAFT", cancelled: "CANCELLED", none: "" }[stamp];
   const noteLines = (opts.notes ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
   const inter = inv.interState;
+  // A buyer with a GSTIN is a business (B2B): their invoice carries the
+  // supplier's full registered address. Everyone else's shows the city.
+  const b2b = Boolean(inv.billTo.gstin || inv.customer.gstin);
+  const street = b2b ? (opts.supplierStreet ?? supplierStreetLines()) : [];
 
   // Only the columns that apply: CGST+SGST inside the state, IGST outside.
   const taxHeads = inter
@@ -285,9 +293,8 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
          color:var(--charcoal-soft)}
   footer strong{color:var(--charcoal);font-family:'Literata',Georgia,serif;
                 font-size:12px;font-weight:600}
-  .sign{text-align:right}
-  .sign .line{margin-top:40px;border-top:1px solid var(--rule);padding-top:6px;
-              min-width:200px;color:var(--charcoal-soft)}
+  .computer{margin:26px 0 0;text-align:center;font-size:9px;letter-spacing:.16em;
+            text-transform:uppercase;color:var(--charcoal-soft)}
 
   /* Browsers drop background colours when printing to save ink, which would
      strip the masthead, the dark table head and the grand-total band and leave
@@ -305,7 +312,7 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
     thead{display:table-header-group}
     tr{break-inside:avoid}
     .masthead,.parties,.meta{break-inside:avoid}
-    .foot{break-inside:avoid}
+    .foot,footer,.computer{break-inside:avoid}
     @page{size:A4;margin:12mm 10mm}
   }
 </style></head><body><div class="sheet">
@@ -317,6 +324,9 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
 </div>
 ${gaps.length ? `<div class="warn noprint"><strong>Not ready to issue.</strong>
   The supplier block is missing: ${esc(gaps.join(", "))}.</div>` : ""}
+${b2b && !street.length ? `<div class="warn noprint"><strong>Address incomplete.</strong>
+  This buyer has a GSTIN, so the invoice should carry the full address, but it
+  isn't set on this server (SUPPLIER_STREET).</div>` : ""}
 ${inv.needsAttention.length ? `<div class="warn noprint"><strong>Needs attention.</strong>
   ${inv.needsAttention.map(esc).join("; ")}.</div>` : ""}
 
@@ -327,7 +337,7 @@ ${inv.needsAttention.length ? `<div class="warn noprint"><strong>Needs attention
   </div>
   <div class="supplier">
     <p class="name">${esc(SUPPLIER.legalName)}</p>
-    ${supplierAddressLines().map((l) => `<p>${esc(l)}</p>`).join("")}
+    ${supplierAddressLines(SUPPLIER, street).map((l) => `<p>${esc(l)}</p>`).join("")}
     <p>${esc(SUPPLIER.phone)}</p>
     <p>${esc(SUPPLIER.email)}</p>
     <p class="gstin">GSTIN ${esc(SUPPLIER.gstin)}</p>
@@ -404,8 +414,8 @@ ${noteLines.length ? `<div class="notes"><h4>Notes</h4>${noteLines.map((l) => `<
 <footer>
   <div><strong>Thank you for your business.</strong><br />
     Questions? ${esc(SUPPLIER.email)}</div>
-  <div class="sign">For ${esc(SUPPLIER.legalName)}<div class="line">Authorised signatory</div></div>
 </footer>
+<p class="computer">This is a computer generated invoice. Does not require a signature.</p>
 
 
 ${opts.autoPrint ? `<script>

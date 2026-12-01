@@ -10,6 +10,8 @@ import { listCheckouts } from "@/lib/abandoned/store";
 import { reviewsForAdmin } from "@/lib/reviews/store";
 import { joinedThisWeek, listSubscribers, newsletterAvailable } from "@/lib/newsletter/store";
 import { listManualInvoices, manualInvoicesAvailable } from "@/lib/admin/invoices/store";
+import { archiveAvailable, filedIndex } from "@/lib/admin/invoice-archive/store";
+import { monthShort } from "@/lib/admin/invoice-archive/types";
 import { salesRange } from "@/lib/admin/sales/range";
 import { storeSales } from "@/lib/admin/sales/shopify";
 import { Box, btn, Figure, PageHeader, StatusBadge, Tile } from "@/components/admin/ui";
@@ -17,6 +19,7 @@ import {
   IconCard,
   IconCart,
   IconChart,
+  IconFolder,
   IconGift,
   IconInvoice,
   IconMail,
@@ -80,6 +83,9 @@ export default async function Dashboard() {
         <Tile href="/admin/invoices" icon={<IconInvoice />} title="Manual invoices" blurb="Tax invoices for sales off the website, in their own MI/ series." cta="Open invoices">
           <Suspense fallback={<Loading n={2} />}><ManualInvoiceFigures /></Suspense>
         </Tile>
+        <Tile href="/admin/invoice-folders" icon={<IconFolder />} title="Invoice folders" blurb="Every invoice as a PDF, filed by month. Download a month as one ZIP for the CA." cta="Open folders">
+          <Suspense fallback={<Loading n={2} />}><FolderFigures /></Suspense>
+        </Tile>
         <Tile href="/admin/abandoned" icon={<IconCart />} title="Abandoned checkouts" blurb="Shoppers who reached checkout and did not pay." cta="Follow up">
           <Suspense fallback={<Loading n={2} />}><AbandonedFigures /></Suspense>
         </Tile>
@@ -131,6 +137,24 @@ async function attempt<T>(load: () => Promise<T>): Promise<T | null> {
   } catch {
     return null;
   }
+}
+
+async function FolderFigures() {
+  if (!archiveAvailable) return <Unavailable what="the folders (not set up on this deployment yet)" />;
+  const index = await attempt(() => filedIndex());
+  if (!index) return <Unavailable what="the folders" />;
+  // This month and last, in India.
+  const [y, m] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()).split("-").map(Number);
+  const key = (yy: number, mm: number) => `${yy}-${String(mm).padStart(2, "0")}`;
+  const thisMonth = key(y, m);
+  const lastMonth = m === 1 ? key(y - 1, 12) : key(y, m - 1);
+  const count = (month: string) => [...index.values()].filter((f) => f.m === month).length;
+  return (
+    <>
+      <Figure label={`Filed in ${monthShort(thisMonth)}`} value={count(thisMonth)} />
+      <Figure label={`Filed in ${monthShort(lastMonth)}`} value={count(lastMonth)} />
+    </>
+  );
 }
 
 async function OrderFigures() {

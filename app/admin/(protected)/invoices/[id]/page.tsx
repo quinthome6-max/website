@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/admin/session";
 import { quoteCatalogue } from "@/lib/admin/quotes/catalogue";
 import { getManualInvoice } from "@/lib/admin/invoices/store";
+import { supplierStreetLines } from "@/lib/admin/supplier";
 import { InvoiceEditor } from "@/components/admin/invoice-editor";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,7 @@ export default async function InvoicePage({
       saved={{ id: inv.id, number: inv.number, status: inv.status, updatedAt: inv.updatedAt }}
       catalogue={catalogue}
       notice={from ? `Made from quotation ${from}, dated today. Check it, then issue it.` : undefined}
+      supplierStreet={supplierStreetLines()}
     />
   );
 }

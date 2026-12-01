@@ -27,7 +27,8 @@ export const SUPPLIER: Supplier = {
   // request on 27 Oct 2026: the registered address is a home. Invoices,
   // quotes and order emails now show the city, state and PIN only. GST
   // rules ask for the supplier's address on a tax invoice, so confirm this
-  // with the accountant, or add a business address here.
+  // with the accountant, or add a business address here. Invoices to a
+  // business carry the full address: see supplierStreetLines.
   addressLines: [],
   city: "Mumbai",
   state: "Maharashtra",
@@ -38,10 +39,30 @@ export const SUPPLIER: Supplier = {
   gstin: "27AIAPR7406F1ZB",
 };
 
-/** Address as printed on the invoice, skipping anything not yet confirmed. */
-export function supplierAddressLines(s: Supplier = SUPPLIER): string[] {
+/**
+ * The street lines of the registered address (flat, floor, building, road),
+ * printed on invoices to a business only: on 1 Dec 2026 the owner sent the
+ * complete billing address "for B2B billing", having had it taken off
+ * everything else on 27 Oct because it is a home.
+ *
+ * Read from SUPPLIER_STREET (lines separated by "|"), set in Vercel and in
+ * .env.local, not written here: the repository is public. Only the server
+ * can read it; in the browser this is empty.
+ */
+export function supplierStreetLines(): string[] {
+  return (process.env.SUPPLIER_STREET ?? "")
+    .split("|")
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Address as printed on the invoice, skipping anything not yet confirmed.
+ * `street` adds the full street lines, for a business buyer.
+ */
+export function supplierAddressLines(s: Supplier = SUPPLIER, street: string[] = []): string[] {
   const tail = [s.city, s.state, s.pin].filter(Boolean).join(", ");
-  return [...s.addressLines, tail].filter(Boolean);
+  return [...s.addressLines, ...street, tail].filter(Boolean);
 }
 
 /** True when nothing required by a tax invoice is still missing. */
