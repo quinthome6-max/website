@@ -1,6 +1,7 @@
 import type { Invoice, InvoiceCustomer } from "./orders";
 import { SUPPLIER, supplierAddressLines, supplierGaps, supplierStreetLines } from "./supplier";
 import { amountInWords } from "./words";
+import { richLine, typedLines } from "./doc-text";
 import { giftDisplayTitle } from "@/lib/cart-gift";
 
 /**
@@ -118,7 +119,7 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
   const gaps = supplierGaps();
   const stamp = opts.stamp ?? "paid";
   const stampWord = { paid: "PAID", draft: "DRAFT", cancelled: "CANCELLED", none: "" }[stamp];
-  const noteLines = (opts.notes ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+  const noteLines = typedLines(opts.notes ?? "");
   const inter = inv.interState;
   // A buyer with a GSTIN is a business (B2B): their invoice carries the
   // supplier's full registered address. Everyone else's shows the city.
@@ -289,6 +290,7 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
   .notes{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
   .notes h4{font-size:8.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--charcoal-soft);margin:0 0 6px;font-weight:600}
   .notes p{margin:0 0 3px;font-size:11px;line-height:1.55}
+  .notes strong{font-weight:600;color:var(--charcoal)}
   .terms{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
   .terms h4{font-size:8.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--charcoal-soft);margin:0 0 6px;font-weight:600}
   .terms ol{margin:0;padding-left:16px;font-size:10px;line-height:1.55;color:var(--charcoal-soft)}
@@ -436,7 +438,7 @@ ${stampWord ? `<span class="paid${stamp === "paid" ? "" : " " + stamp}" aria-hid
 </div>
 </div>
 
-${noteLines.length ? `<div class="notes"><h4>Notes</h4>${noteLines.map((l) => `<p>${esc(l)}</p>`).join("")}</div>` : ""}
+${noteLines.length ? `<div class="notes"><h4>Notes</h4>${noteLines.map((l) => `<p>${richLine(l)}</p>`).join("")}</div>` : ""}
 <div class="terms"><h4>Terms &amp; Conditions</h4><ol>${invoiceTerms(b2b).map((t) => `<li>${esc(t)}</li>`).join("")}</ol></div>
 <footer>
   <div><strong>Thank you for your business.</strong><br />

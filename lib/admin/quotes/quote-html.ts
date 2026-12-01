@@ -8,6 +8,7 @@
  */
 import { LOGO_DATA_URI } from "@/lib/admin/invoice-html";
 import { SUPPLIER, supplierAddressLines } from "@/lib/admin/supplier";
+import { richLine, typedLines } from "@/lib/admin/doc-text";
 import { amountInWords } from "@/lib/admin/words";
 import { SITE } from "@/lib/seo";
 import { calcQuote, formatINR as money } from "./calc";
@@ -85,7 +86,8 @@ export function quoteHtml(q: Quote, opts: { autoPrint?: boolean; printHint?: boo
     q.client.gstin ? `<p class="gstin">GSTIN: ${esc(q.client.gstin)}</p>` : "",
   ].join("");
 
-  const terms = q.terms.split("\n").map((t) => t.trim()).filter(Boolean);
+  // The list numbers itself, so a pasted "1. " in front of a term goes.
+  const terms = typedLines(q.terms).map((t) => t.replace(/^\d+[.)]\s+/, ""));
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8" />
 <title>${esc(quoteFilename(q))}</title>
@@ -265,7 +267,7 @@ ${q.message ? `<p class="message">${esc(q.message)}</p>` : ""}
   </div>
 </div>
 
-${terms.length ? `<div class="terms"><h4>Terms &amp; conditions</h4><ol>${terms.map((t) => `<li>${esc(t)}</li>`).join("")}</ol></div>` : ""}
+${terms.length ? `<div class="terms"><h4>Terms &amp; conditions</h4><ol>${terms.map((t) => `<li>${richLine(t)}</li>`).join("")}</ol></div>` : ""}
 
 <footer>
   <div><strong>Thank you for considering Quint Home.</strong><br />
