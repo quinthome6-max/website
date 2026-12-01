@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { FadeUp } from "@/components/motion/fade-up";
-import { SUPPLIER } from "@/lib/admin/supplier";
+import { SUPPLIER, supplierAddressLines, supplierStreetLines } from "@/lib/admin/supplier";
 
 export const metadata: Metadata = {
   title: "Contact Us: WhatsApp, Email & Orders",
@@ -156,9 +156,19 @@ export default function ContactPage() {
                 <dt className="text-[0.6rem] uppercase tracking-[0.32em] text-[color:var(--color-charcoal-soft)]">Business</dt>
                 <dd className="mt-2">Quint Home is a brand of {SUPPLIER.legalName}</dd>
               </div>
+              {/* The registered address, as the E-Commerce Rules ask; shown
+                  in full since 1 Dec 2026 at the owner's choice. The street
+                  lines come from SUPPLIER_STREET (see lib/admin/supplier.ts),
+                  and without it this falls back to the city. */}
               <div>
-                <dt className="text-[0.6rem] uppercase tracking-[0.32em] text-[color:var(--color-charcoal-soft)]">Based in</dt>
-                <dd className="mt-2">{SUPPLIER.city}, India</dd>
+                <dt className="text-[0.6rem] uppercase tracking-[0.32em] text-[color:var(--color-charcoal-soft)]">Registered address</dt>
+                <dd className="mt-2">
+                  <address className="not-italic">
+                    {supplierAddressLines(SUPPLIER, supplierStreetLines()).map((line) => (
+                      <span key={line} className="block">{line}</span>
+                    ))}
+                  </address>
+                </dd>
               </div>
               <div>
                 <dt className="text-[0.6rem] uppercase tracking-[0.32em] text-[color:var(--color-charcoal-soft)]">Phone</dt>

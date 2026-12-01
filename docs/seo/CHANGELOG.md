@@ -20,6 +20,18 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-12-01 — Policy pages agree with the invoices; full address on /contact
+- **What:**
+  - The warranty now reads a flat "12-month limited warranty" everywhere, in place of "up to one year": /shipping (body and meta description), the journal FAQ, and the llms facts.
+  - The damage report window is one rule, "within 3 days of delivery". The "3 business days" bullet on /shipping was changed to match.
+  - /terms, /privacy and /shipping list only hello@quinthome.in; hello@ruseralifestyle.com is gone.
+  - /contact shows the full registered address (owner's decision). The GSTIN and legal name were already there.
+  - /shipping "Last updated" is now 1 December 2026.
+- **Why:** points flagged in a review of the site against the new invoice terms: vague warranty, two return windows, two emails, and the E-Commerce Rules asking for the registered address.
+- **Not done:** a grievance officer (name, designation, contact) is still missing from the site. The owner will send the name.
+- **Where:** app/shipping/page.tsx, app/terms/page.tsx, app/privacy/page.tsx, app/contact/page.tsx, lib/data/journal.ts, lib/llms-facts.ts. The street lines come from the SUPPLIER_STREET env var.
+- **Check:** local production build. /contact shows the address at 1400 px and 390 px. No "ruseralifestyle" or "up to one year" remains in the built pages. The structured data still says 3 return days (merchantReturnDays), which matches.
+
 ## 2026-11-29 — "+ Add to bag" on journal and gift-guide cards
 - **What:** product cards in journal articles and on /gifting now add to the bag in one tap for oils, candles, the Pebble and the Drift (the bag drawer opens, with the candle offer). The Monolith, Loom, Pillar and Ember cards read "Choose your oil →" and link to their page, where the free oil is picked. Every card ends in the same box, so mixed rows still line up. Clarity event: `shop_card_add`.
 - **Fixed on the way:** the Terrain card read no live data because Shopify files it as "quietude"; cards now use the alias-aware lookup (`commerceFor`).

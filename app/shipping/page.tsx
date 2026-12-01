@@ -7,10 +7,10 @@ export const metadata: Metadata = {
   title: "Shipping & Returns",
   alternates: { canonical: "/shipping" },
   description:
-    "How your Quint Home order is shipped across India, our exchange policy for damaged or defective items, and the limited 1-year warranty.",
+    "How your Quint Home order is shipped across India, our exchange policy for damaged or defective items, and the 12-month limited warranty.",
 };
 
-const LAST_UPDATED = "1 July 2026";
+const LAST_UPDATED = "1 December 2026";
 
 const sections: {
   chapter: string;
@@ -44,7 +44,7 @@ const sections: {
     chapter: "Four",
     label: "Damaged or Defective Items",
     paragraphs: [
-      "Please inspect your order carefully on delivery. If an item arrives damaged or defective, notify us within 3 days at hello@quinthome.in with your order number, the product, and a clear photo or description of the issue.",
+      "Please inspect your order carefully on delivery. If an item arrives damaged or defective, notify us within 3 days of delivery at hello@quinthome.in with your order number, the product, and a clear photo or description of the issue.",
       "Once verified, the item will be exchanged for a new one – no refund is issued. Returns are not accepted for products that have been used, altered, or damaged through customer negligence. The item must be returned in its original packaging with all accessories and documentation, and shipped back within 3 days of the exchange being authorised.",
     ],
   },
@@ -60,7 +60,7 @@ const sections: {
       "The serial number of the product has been tampered with.",
       "Defective products that are not covered under the seller or manufacturer’s warranty.",
       "The product has been used, altered, or shows signs of wear.",
-      "The return request is initiated after 3 business days from the order delivery date.",
+      "The damage or defect is reported more than 3 days after delivery.",
       "Returns initiated by customers who have not followed the proper return procedure (e.g., failing to contact Customer Support first) will not be accepted.",
       "Any items that have been personalised, customised, or made-to-order are final sale and not eligible for return.",
       "Items purchased during promotional sales or clearance events are non-returnable and will not be accepted.",
@@ -72,7 +72,7 @@ const sections: {
     chapter: "Six",
     label: "Limited Warranty",
     paragraphs: [
-      "Every Quint Home device carries a limited warranty of up to one year from the date of purchase against manufacturing defects. The warranty covers the device itself – not fragrance oils, nor damage from misuse, accident, or unauthorised repair. To make a claim, write to us with your order number and we will take it from there.",
+      "Every Quint Home device carries a 12-month limited warranty from the date of purchase (your invoice date) against manufacturing defects. The warranty covers the device itself – not fragrance oils, nor damage from misuse, accident, unauthorised repair, or the use of diluted, water-based or non-Quint Home oils. To make a claim, write to us with your order number and we will take it from there.",
     ],
   },
 ];
@@ -191,7 +191,7 @@ export default function ShippingPage() {
               >
                 Something arrived damaged?{" "}
                 <em className="not-italic text-[color:var(--color-aerial-soft)]">
-                  Write to us within 3 days.
+                  Write to us within 3 days of delivery.
                 </em>
               </h2>
             </FadeUp>
@@ -211,10 +211,10 @@ export default function ShippingPage() {
                 </span>
                 <br />
                 <a
-                  href="mailto:hello@ruseralifestyle.com"
+                  href="mailto:hello@quinthome.in"
                   className="underline-offset-4 hover:text-[color:var(--color-aerial-soft)] hover:underline"
                 >
-                  hello@ruseralifestyle.com
+                  hello@quinthome.in
                 </a>{" "}
                 &middot; +91 98196 16668
               </address>

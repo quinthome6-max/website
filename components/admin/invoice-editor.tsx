@@ -6,7 +6,6 @@ import { calcQuote } from "@/lib/admin/quotes/calc";
 import type { CatalogueItem } from "@/lib/admin/quotes/catalogue";
 import { manualInvoiceHtml } from "@/lib/admin/invoices/render";
 import {
-  DEFAULT_INVOICE_NOTES,
   INVOICE_STATUSES,
   PAYMENT_MODES,
   type InvoiceStatus,
@@ -275,12 +274,7 @@ export function InvoiceEditor({
                 <Field
                   label="Printed under the totals"
                   hint={
-                    <>
-                      Payment terms, bank details, one per line.{" "}
-                      <button type="button" className="underline underline-offset-2" onClick={() => update((d) => ({ ...d, notes: DEFAULT_INVOICE_NOTES }))}>
-                        Reset
-                      </button>
-                    </>
+                    <>Payment terms, bank details, one per line. The terms &amp; conditions are printed on every invoice already.</>
                   }
                 >
                   <textarea rows={4} className={field} value={inv.notes} onChange={(e) => update((d) => ({ ...d, notes: e.target.value }))} />

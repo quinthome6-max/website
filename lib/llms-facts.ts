@@ -46,7 +46,7 @@ export function buyerFacts(): string {
     `Orders are dispatched from Mumbai within 3 business days and delivered in 3–5 business days anywhere in India.`,
     `Shipping is free on orders of ${inr(FREE_SHIPPING_FROM)} and above; a flat ${inr(SHIPPING_FLAT)} applies below that.`,
     `Orders can't be cancelled or refunded once placed. An item that arrives damaged or defective, reported within 3 days of delivery to hello@quinthome.in with the order number and a photo, is exchanged for a new one. Details: ${link("Shipping & Returns", "/shipping")}.`,
-    `Every diffuser carries a limited warranty of up to one year from purchase against manufacturing defects. Oils aren't covered, and using oils other than Quint Home's voids it.`,
+    `Every diffuser carries a 12-month limited warranty from the date of purchase against manufacturing defects. Oils aren't covered, and using oils other than Quint Home's voids it.`,
     `A 50 ml oil lasts about 45–60 days, depending on the model and the intensity.`,
     `No Wi-Fi or account is needed. The app-controlled models pair with the phone over Bluetooth; the others run on their own controls.`,
     `Businesses get a GST invoice. For bulk, corporate or gifting orders, or a bespoke fragrance, write to hello@quinthome.in or see ${link("For businesses", "/businesses")}.`,

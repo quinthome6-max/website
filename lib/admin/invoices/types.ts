@@ -69,7 +69,10 @@ export type ManualInvoiceInput = Omit<
   "id" | "number" | "status" | "createdAt" | "updatedAt" | "createdBy" | "issuedAt" | "cancelledAt"
 > & { id?: string };
 
-export const DEFAULT_INVOICE_NOTES = "Goods once sold are exchanged only as set out at quinthome.in/shipping.";
+/** Empty: what it used to say (exchanges as at quinthome.in/shipping) is now
+ *  in the terms printed on every invoice. Notes are for payment terms and
+ *  bank details. */
+export const DEFAULT_INVOICE_NOTES = "";
 
 export function emptyInvoice(): ManualInvoiceInput {
   const q = emptyQuote();

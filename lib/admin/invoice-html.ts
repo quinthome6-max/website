@@ -76,6 +76,28 @@ function partyBlock(title: string, c: InvoiceCustomer): string {
   </div>`;
 }
 
+/**
+ * Printed on every tax invoice, as the owner sent them on 1 Dec 2026. They
+ * repeat quinthome.in/shipping, so a change to one is a change to both: the
+ * report window (3 days of delivery) and the 12-month warranty match it.
+ * A business buyer gets one more: bulk or trade prices are not the "sale"
+ * that the site's returns page excludes.
+ */
+function invoiceTerms(b2b: boolean): string[] {
+  return [
+    "No cancellations or refunds once an order is placed. Damaged or defective items are exchanged, not refunded.",
+    `Please inspect your order on delivery. Report any item that arrives damaged or defective within 3 days of delivery to ${SUPPLIER.email} with your order number and a clear photo.`,
+    "Exchanged items must be returned in original packaging with all accessories, within 3 days of the exchange being authorised.",
+    "Diffusers carry a 12-month limited warranty from the invoice date against manufacturing defects. Fragrance oils are not covered. The warranty is void for misuse, accidents, unauthorised repair, or use of diluted, water-based or non-Quint Home oils.",
+    ...(b2b
+      ? ["Units bought at bulk or trade prices keep the same damage and defect exchange and the same diffuser warranty. The exclusion of promotional and clearance sale items does not apply to them."]
+      : []),
+    "Fragrance oils are for diffuser use only – not for ingestion or direct skin application. Store bottles out of reach of children.",
+    "Full policy: www.quinthome.in/shipping",
+    "Subject to Mumbai jurisdiction. E. & O.E.",
+  ];
+}
+
 export interface InvoiceHtmlOptions {
   autoPrint?: boolean;
   /** The word across the items. Website orders are paid, so "paid" is the
@@ -267,6 +289,10 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
   .notes{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
   .notes h4{font-size:8.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--charcoal-soft);margin:0 0 6px;font-weight:600}
   .notes p{margin:0 0 3px;font-size:11px;line-height:1.55}
+  .terms{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
+  .terms h4{font-size:8.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--charcoal-soft);margin:0 0 6px;font-weight:600}
+  .terms ol{margin:0;padding-left:16px;font-size:10px;line-height:1.55;color:var(--charcoal-soft)}
+  .terms li{margin:0 0 2px;padding-left:2px}
   .tablewrap table{position:relative;z-index:1;background:transparent}
   .tablewrap tbody tr:nth-child(even){background:rgba(250,248,243,.72)}
 
@@ -312,7 +338,7 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
     thead{display:table-header-group}
     tr{break-inside:avoid}
     .masthead,.parties,.meta{break-inside:avoid}
-    .foot,footer,.computer{break-inside:avoid}
+    .foot,.terms,footer,.computer{break-inside:avoid}
     @page{size:A4;margin:12mm 10mm}
   }
 </style></head><body><div class="sheet">
@@ -411,6 +437,7 @@ ${stampWord ? `<span class="paid${stamp === "paid" ? "" : " " + stamp}" aria-hid
 </div>
 
 ${noteLines.length ? `<div class="notes"><h4>Notes</h4>${noteLines.map((l) => `<p>${esc(l)}</p>`).join("")}</div>` : ""}
+<div class="terms"><h4>Terms &amp; Conditions</h4><ol>${invoiceTerms(b2b).map((t) => `<li>${esc(t)}</li>`).join("")}</ol></div>
 <footer>
   <div><strong>Thank you for your business.</strong><br />
     Questions? ${esc(SUPPLIER.email)}</div>

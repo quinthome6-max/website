@@ -260,10 +260,10 @@ export default function PrivacyPage() {
                 </span>
                 <br />
                 <a
-                  href="mailto:hello@ruseralifestyle.com"
+                  href="mailto:hello@quinthome.in"
                   className="underline-offset-4 hover:text-[color:var(--color-aerial-soft)] hover:underline"
                 >
-                  hello@ruseralifestyle.com
+                  hello@quinthome.in
                 </a>{" "}
                 &middot; +91 98196 16668
               </address>

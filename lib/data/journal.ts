@@ -162,7 +162,7 @@ export const journal: JournalPost[] = [
       "**What if a gift arrives damaged?**",
       "Write to hello@quinthome.in within 3 days of delivery with the order number and a clear photo of the problem. Once it is verified, the item is exchanged for a new one. Orders can't be cancelled or refunded once placed, so check the scent and the address before you pay.",
       "**Is there a warranty on the diffusers?**",
-      "Yes, a limited warranty of up to one year from the date of purchase against manufacturing defects. It covers the device itself, not the fragrance oils.",
+      "Yes, a 12-month limited warranty from the date of purchase against manufacturing defects. It covers the device itself, not the fragrance oils.",
     ],
     cover: "/images/indoor/indoor-01.webp",
     publishedAt: "2026-09-21",
