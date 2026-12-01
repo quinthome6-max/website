@@ -22,13 +22,19 @@ import { del, get, put } from "@vercel/blob";
 import { redisConfigured, redisPipeline } from "@/lib/redis";
 import { isMonth, type ArchiveEntry } from "./types";
 
-const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
-const inCloud = redisConfigured && Boolean(BLOB_TOKEN);
+/**
+ * Connecting a Blob store to the project adds BLOB_STORE_ID, and the SDK signs
+ * in with the deployment's own OIDC token; stores connected before that
+ * change added BLOB_READ_WRITE_TOKEN instead. The SDK finds either one itself
+ * (OIDC first), so no token is passed to it here.
+ */
+const blobConnected = Boolean(process.env.BLOB_STORE_ID?.trim() || process.env.BLOB_READ_WRITE_TOKEN?.trim());
+const inCloud = redisConfigured && blobConnected;
 const onDisk = !inCloud && !process.env.VERCEL;
 
 export const archiveAvailable = inCloud || onDisk;
 /** For saying what is missing when it isn't available. */
-export const archiveFilesAvailable = Boolean(BLOB_TOKEN) || onDisk;
+export const archiveFilesAvailable = blobConnected || onDisk;
 export const archiveIndexAvailable = redisConfigured || onDisk;
 /** A local build, keeping both under .data. */
 export const archiveOnDisk = onDisk;
@@ -62,7 +68,6 @@ export async function savePdf(month: string, id: string, pdf: Buffer): Promise<v
     addRandomSuffix: false,
     // A corrected manual invoice is filed again over its old copy.
     allowOverwrite: true,
-    token: BLOB_TOKEN,
   });
 }
 
@@ -77,7 +82,7 @@ export async function readPdf(month: string, id: string): Promise<ReadableStream
     }
   }
   // Not from the CDN's cache: a re-filed invoice must come back as filed.
-  const r = await get(blobPath(month, id), { access: "private", useCache: false, token: BLOB_TOKEN });
+  const r = await get(blobPath(month, id), { access: "private", useCache: false });
   return r?.statusCode === 200 ? r.stream : null;
 }
 
@@ -87,7 +92,7 @@ async function removePdf(month: string, id: string): Promise<void> {
     await fs.rm(path.join(DIR, month, `${id}.pdf`), { force: true });
     return;
   }
-  await del(blobPath(month, id), { token: BLOB_TOKEN });
+  await del(blobPath(month, id));
 }
 
 /* The list ---------------------------------------------------------------- */

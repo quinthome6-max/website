@@ -39,7 +39,7 @@ export default async function InvoiceFoldersPage() {
           {!archiveFilesAvailable && (
             <p>
               The PDFs need a Vercel Blob store. In Vercel, open this project, then Storage, Create, Blob. Choose
-              Private access and connect it to this project; that adds BLOB_READ_WRITE_TOKEN. Then redeploy.
+              Private access and connect it to this project (Production ticked); that adds BLOB_STORE_ID. Then redeploy.
             </p>
           )}
           {!archiveIndexAvailable && <p>The list of filed invoices needs the shop&rsquo;s Upstash Redis database, which this deployment cannot reach.</p>}
@@ -116,7 +116,7 @@ function SetupCheck() {
         ? local
         : archiveFilesAvailable
           ? "Connected"
-          : "Missing. In Vercel: Storage, Create, Blob, Private, connect it to this project, then redeploy.",
+          : "Missing. In Vercel: open the Blob store, Projects, Connect to Project, choose this project with Production ticked (that adds BLOB_STORE_ID), then redeploy.",
     },
     {
       label: "List of filed invoices (Upstash Redis)",
