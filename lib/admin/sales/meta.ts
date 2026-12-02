@@ -56,6 +56,10 @@ const PURCHASE = ["omni_purchase", "purchase", "offsite_conversion.fb_pixel_purc
 const ADD_TO_CART = ["omni_add_to_cart", "add_to_cart", "offsite_conversion.fb_pixel_add_to_cart"];
 const CHECKOUT = ["omni_initiated_checkout", "initiate_checkout", "offsite_conversion.fb_pixel_initiate_checkout"];
 const LANDING_VIEW = ["landing_page_view", "omni_landing_page_view"];
+const AD_STATUSES = [
+  "ACTIVE", "PAUSED", "CAMPAIGN_PAUSED", "ADSET_PAUSED", "ARCHIVED", "DELETED",
+  "WITH_ISSUES", "DISAPPROVED", "PENDING_REVIEW", "IN_PROCESS", "PREAPPROVED", "PENDING_BILLING_INFO",
+];
 
 function pick(list: Action[] | undefined, precedence: string[]): number {
   for (const t of precedence) {
@@ -216,8 +220,13 @@ export async function creatives(since: string, until: string): Promise<Result<Cr
       })
     ).data.filter((r) => (Number(r.spend) || 0) > 0);
 
-    // The art, only for ads that spent, 50 ids a call (Meta's cap).
+    // The art, only for ads that spent, 50 ids a call. Read from the account's
+    // ads list filtered to those ids: the ?ids= batch lookup is refused from
+    // Graph v26 on, and a new app is always served the newest version (v27
+    // in Dec 2026) whatever version the URL asks for. The thumbnail is asked
+    // for at 600 px; Meta's default is 64 px, too blurry for a card.
     type Art = {
+      id: string;
       effective_status?: string;
       creative?: {
         thumbnail_url?: string;
@@ -230,16 +239,22 @@ export async function creatives(since: string, until: string): Promise<Result<Cr
     const ids = rows.map((r) => r.ad_id).filter((x): x is string => Boolean(x));
     for (let i = 0; i < ids.length; i += 50) {
       try {
-        Object.assign(
-          art,
-          await graph<Record<string, Art>>("", {
-            ids: ids.slice(i, i + 50).join(","),
-            fields:
-              "effective_status,creative{thumbnail_url,image_url,object_story_spec{link_data{picture},video_data{image_url}},asset_feed_spec{images{url},videos{thumbnail_url}}}",
-          })
-        );
-      } catch {
+        const batch = ids.slice(i, i + 50);
+        const res = await graph<{ data: Art[] }>(`${accountId()}/ads`, {
+          // The ads list leaves out archived and deleted ads unless asked,
+          // and an ad that spent this month may be archived by now.
+          filtering: JSON.stringify([
+            { field: "id", operator: "IN", value: batch },
+            { field: "effective_status", operator: "IN", value: AD_STATUSES },
+          ]),
+          fields:
+            "id,effective_status,creative.thumbnail_width(600).thumbnail_height(600){thumbnail_url,image_url,object_story_spec{link_data{picture},video_data{image_url}},asset_feed_spec{images{url},videos{thumbnail_url}}}",
+          limit: String(batch.length),
+        });
+        for (const a of res.data) art[a.id] = a;
+      } catch (e) {
         // Pictures are a nice-to-have; the numbers stand without them.
+        console.error("[sales] creative art lookup failed", e);
       }
     }
 
