@@ -76,7 +76,9 @@ export function ProductGallery({ images, alt, cards = [], after = [] }: Props) {
                 )}
                 aria-label={`View image ${i + 1} of ${total}`}
               >
-                <Image src={slide.src} alt="" fill sizes="64px" className="object-cover" />
+                {/* The button's aria-label names it for screen readers; the
+                    alt is for search engines, which flag empty ones. */}
+                <Image src={slide.src} alt={photoAlt(slide.src, alt)} fill sizes="64px" className="object-cover" />
               </button>
             ) : (
               <button

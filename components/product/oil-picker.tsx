@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { photoAlt } from "@/lib/data/image-alts";
 import { oilNoteSummary } from "@/lib/data/oils";
 import type { FragranceOil } from "@/lib/types";
 
@@ -57,7 +58,7 @@ export function OilPicker({
         <span className="relative block h-14 w-12 shrink-0 overflow-hidden bg-[color:var(--color-white)]">
           <Image
             src={selected.image}
-            alt=""
+            alt={photoAlt(selected.image, `${selected.name} fragrance oil`)}
             fill
             sizes="3rem"
             className="object-cover"
@@ -159,7 +160,7 @@ export function OilPicker({
                     >
                       <Image
                         src={o.image}
-                        alt=""
+                        alt={photoAlt(o.image, `${o.name} fragrance oil`)}
                         fill
                         sizes="(min-width: 640px) 7.5rem, 22vw"
                         className="object-cover"

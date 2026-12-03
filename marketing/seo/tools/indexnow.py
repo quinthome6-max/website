@@ -27,7 +27,10 @@ def sitemap_urls() -> list[str]:
 
 
 def main() -> None:
-    urls = [u if u.startswith("http") else SITE + u for u in sys.argv[1:]] or sitemap_urls()
+    # Split on whitespace too: on 19 Nov 2026 a list pasted as one argument
+    # went to Bing as a single URL with every path joined by newlines.
+    paths = [p for a in sys.argv[1:] for p in a.split()]
+    urls = [u if u.startswith("http") else SITE + u for u in paths] or sitemap_urls()
     res = requests.post("https://api.indexnow.org/indexnow", json={
         "host": "www.quinthome.in",
         "key": KEY,

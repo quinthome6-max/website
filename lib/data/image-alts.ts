@@ -67,7 +67,13 @@ for (const o of oils) {
   PHOTOS[`/images/oils/notes/${o.slug}.webp`] ??= `${o.name} scent notes: top, heart and base`;
 }
 
-/** The photo's own description, or the gallery's general one if it has none. */
+/**
+ * The photo's own description, or the gallery's general one if it has none,
+ * always ending with the brand. Bing Images (which ChatGPT draws its pictures
+ * from) showed other brands' "Monolith" and "Quint" diffusers for our product
+ * names in Dec 2026; the brand in the alt text ties each photo to Quint Home.
+ */
 export function photoAlt(src: string, fallback: string): string {
-  return PHOTOS[src] ?? fallback;
+  const text = PHOTOS[src] ?? fallback;
+  return /quint home/i.test(text) ? text : `${text} – Quint Home`;
 }

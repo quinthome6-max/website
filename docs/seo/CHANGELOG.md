@@ -30,15 +30,25 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
   - Metadata: og:image and Product JSON-LD images (with brand) are present, and the sitemap lists 70 images.
   - Shopify: its product images are the same photos as the site's. The oils and candles there have no alt text, though.
 - **Why it happens:**
-  - Bing has hardly indexed our images. The site **is** verified in Bing Webmaster Tools, under the client's own Microsoft account (corrected the same day). What that account shows for sitemaps, indexed pages and images hasn't been checked yet. IndexNow isn't set up.
+  - Bing Webmaster Tools (client's account, checked 3 Dec) shows the setup is fine but Bing barely trusts the site yet:
+    - sitemap.xml was submitted 28 Oct and read on 1 Dec with no errors (54 URLs). A stray entry submits the homepage as a sitemap and shows a harmless warning.
+    - 31 of 54 URLs are indexed, including 17 under /range. Most product pages were last crawled 22–26 Oct; Monolith on 23 Oct.
+    - Only **32 impressions and 2 clicks in 6 months**, and **2 backlinks**.
+    - AI Performance (Copilot and partners) shows **0 citations** over 3 months.
+    - IndexNow is set up (key file in /public, `marketing/seo/tools/indexnow.py`): 185 URLs submitted from 24 Oct to 29 Nov. The 19 Nov run sent the whole list as one newline-joined URL.
+    - URL Inspection of /range/monolith: indexed, with one SEO/GEO notice, "Alt attribute for images is missing", 13 instances (gallery thumbnails and the oil picker).
+  - With so little authority, Bing ranks other brands' pages for "Monolith diffuser" and "Quint diffuser", and ChatGPT takes its images from those.
   - Our product names collide with other brands' ("Monolith", "Quint").
-  - Image file names (gold-v3-01.webp, 01.webp) and many alt texts don't carry the brand name.
-- **Where:** live checks only, no code change.
+  - Image file names (gold-v3-01.webp, 01.webp) don't carry the brand name.
+- **Fixed the same day:**
+  - Every product image now has alt text: gallery thumbnails and the free-oil picker, which were empty.
+  - Every product photo's alt now ends with "– Quint Home" (`photoAlt` in `lib/data/image-alts.ts`). 0 empty alts on /range/monolith, /range/pillar, /range/terrain and /range/the-forest.
+  - The IndexNow script splits pasted lists on whitespace.
+- **Where:** `lib/data/image-alts.ts`, `components/product/product-gallery.tsx`, `components/product/oil-picker.tsx`, `marketing/seo/tools/indexnow.py`
 - **Check / next:**
-  - Verify the site in Bing Webmaster Tools and submit sitemap.xml (needs client access).
-  - Set up IndexNow.
-  - Put "Quint Home" in main product image alt text.
-  - Re-run the Bing Images queries above in 2–4 weeks.
+  - Product pages were re-sent via IndexNow after deploy.
+  - The real lever is authority: links and brand mentions pointing to quinthome.in. Pinterest pins of our product photos linking to the product pages are the quickest way into Bing Images. Also Instagram/Facebook/LinkedIn links, Google Business Profile, press and gifting features.
+  - Re-run the Bing Images queries above, and check BWT AI Performance, in 2–4 weeks.
 
 ## 2026-12-03 — "Ask AI about Quint Home" icons in the footer
 - **What:** Four round icon links (ChatGPT, Google AI Mode, Perplexity, Claude) were added under the Instagram link in the footer, on every page. Each opens that assistant in a new tab with a neutral question already typed in: "Tell me about Quint Home (https://www.quinthome.in), the home fragrance brand from Mumbai: what it makes, its waterless diffusers, fragrance oils and candles, and how ordering and delivery work in India." This is the same pattern as brewant.com's footer.
