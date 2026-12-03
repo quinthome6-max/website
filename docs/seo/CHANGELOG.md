@@ -30,7 +30,7 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
   - Metadata: og:image and Product JSON-LD images (with brand) are present, and the sitemap lists 70 images.
   - Shopify: its product images are the same photos as the site's. The oils and candles there have no alt text, though.
 - **Why it happens:**
-  - Bing has hardly indexed our images. The site isn't verified in Bing Webmaster Tools, the sitemap has never been submitted there, and IndexNow isn't set up.
+  - Bing has hardly indexed our images. The site **is** verified in Bing Webmaster Tools, under the client's own Microsoft account (corrected the same day). What that account shows for sitemaps, indexed pages and images hasn't been checked yet. IndexNow isn't set up.
   - Our product names collide with other brands' ("Monolith", "Quint").
   - Image file names (gold-v3-01.webp, 01.webp) and many alt texts don't carry the brand name.
 - **Where:** live checks only, no code change.
