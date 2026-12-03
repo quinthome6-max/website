@@ -20,6 +20,26 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-12-03 — Finding: ChatGPT shows other brands' images for Quint Home products
+- **What:** ChatGPT answers about Quint Home showed images of similar products, not ours. ChatGPT takes its images largely from Bing's image index, so Bing Images was checked:
+  - "Quint Home Monolith diffuser": 1 of 35 results is from quinthome.in. The rest are No17 Therapy's "Monolith Diffuser", LOOOPS's "Quint" aroma diffuser, IndiaMART and Pinterest.
+  - "Quint Home diffuser": 1 of 35. Mostly LOOOPS "Quint" and Kauri "Quin".
+  - "quinthome": 9 of 35. The rest are Quint Homes real estate and others.
+- **Ruled out:**
+  - Crawl access: robots.txt allows GPTBot, OAI-SearchBot, ChatGPT-User and bingbot, and all of them get 200 on the pages, /images/* and /_next/image.
+  - Metadata: og:image and Product JSON-LD images (with brand) are present, and the sitemap lists 70 images.
+  - Shopify: its product images are the same photos as the site's. The oils and candles there have no alt text, though.
+- **Why it happens:**
+  - Bing has hardly indexed our images. The site isn't verified in Bing Webmaster Tools, the sitemap has never been submitted there, and IndexNow isn't set up.
+  - Our product names collide with other brands' ("Monolith", "Quint").
+  - Image file names (gold-v3-01.webp, 01.webp) and many alt texts don't carry the brand name.
+- **Where:** live checks only, no code change.
+- **Check / next:**
+  - Verify the site in Bing Webmaster Tools and submit sitemap.xml (needs client access).
+  - Set up IndexNow.
+  - Put "Quint Home" in main product image alt text.
+  - Re-run the Bing Images queries above in 2–4 weeks.
+
 ## 2026-12-03 — "Ask AI about Quint Home" icons in the footer
 - **What:** Four round icon links (ChatGPT, Google AI Mode, Perplexity, Claude) were added under the Instagram link in the footer, on every page. Each opens that assistant in a new tab with a neutral question already typed in: "Tell me about Quint Home (https://www.quinthome.in), the home fragrance brand from Mumbai: what it makes, its waterless diffusers, fragrance oils and candles, and how ordering and delivery work in India." This is the same pattern as brewant.com's footer.
 - **Why:** Shoppers get a one-click independent summary of the brand, and every click puts the brand name and URL in front of the assistant. The question is neutral on purpose, because Bing's 2026 Webmaster Guidelines treat slanted or manipulative prompts as abuse. The links are `rel="noopener nofollow"`.
