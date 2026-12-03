@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Monogram } from "@/components/brand/logo";
+import { AskAi } from "@/components/layout/ask-ai";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { SUPPLIER } from "@/lib/admin/supplier";
 
@@ -113,6 +114,7 @@ export function Footer() {
                 Follow @shopquinthome on Instagram →
               </a>
             </p>
+            <AskAi className="mt-8" />
           </div>
           {cols.map((c) => (
             <div key={c.heading}>

@@ -20,6 +20,12 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-12-03 — "Ask AI about Quint Home" icons in the footer
+- **What:** Four round icon links (ChatGPT, Google AI Mode, Perplexity, Claude) were added under the Instagram link in the footer, on every page. Each opens that assistant in a new tab with a neutral question already typed in: "Tell me about Quint Home (https://www.quinthome.in), the home fragrance brand from Mumbai: what it makes, its waterless diffusers, fragrance oils and candles, and how ordering and delivery work in India." This is the same pattern as brewant.com's footer.
+- **Why:** Shoppers get a one-click independent summary of the brand, and every click puts the brand name and URL in front of the assistant. The question is neutral on purpose, because Bing's 2026 Webmaster Guidelines treat slanted or manipulative prompts as abuse. The links are `rel="noopener nofollow"`.
+- **Where:** `components/layout/ask-ai.tsx`, `components/brand/ai-marks.ts` (Simple Icons, CC0), `components/layout/footer.tsx`
+- **Check:** Verified on a local dev server at desktop (1440 px) and mobile (390 px): 4 links, correct URLs, hover state. To watch: AI-assistant referrals (chatgpt.com, perplexity.ai, claude.ai) in GA4 and Clarity.
+
 ## 2026-12-01 — Policy pages agree with the invoices; full address on /contact
 - **What:**
   - The warranty now reads a flat "12-month limited warranty" everywhere, in place of "up to one year": /shipping (body and meta description), the journal FAQ, and the llms facts.
