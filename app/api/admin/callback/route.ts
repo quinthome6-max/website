@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import {
   OAUTH_STATE_COOKIE, isExpectedShop, normalizeShop, oauthConfigured, verifyHmac,
 } from "@/lib/shopify/oauth";
-import { ADMIN_COOKIE, ADMIN_SESSION_MAX_AGE, issueSession } from "@/lib/admin/session";
+import { ADMIN_COOKIE, ADMIN_SESSION_MAX_AGE, RETURN_COOKIE, issueSession, returnPath } from "@/lib/admin/session";
 
 export const dynamic = "force-dynamic";
 
@@ -36,9 +36,10 @@ export async function GET(request: NextRequest) {
   const session = issueSession(shop, Date.now() + ADMIN_SESSION_MAX_AGE * 1000);
   if (!session) return fail(request, "config");
 
-  const res = NextResponse.redirect(new URL("/admin", request.url), 303);
+  const res = NextResponse.redirect(new URL(returnPath(jar.get(RETURN_COOKIE)?.value) ?? "/admin", request.url), 303);
   res.cookies.set(ADMIN_COOKIE, session, {
     httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: ADMIN_SESSION_MAX_AGE,
   });
+  res.cookies.delete(RETURN_COOKIE);
   return res;
 }

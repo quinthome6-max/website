@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { btn, Notice } from "@/components/admin/ui";
 import { saveMarginAction } from "@/app/admin/(protected)/sales/actions";
-import { count, money, pct, times } from "@/lib/admin/sales/format";
+import { count, dateTime, money, pct, times } from "@/lib/admin/sales/format";
 import { longDate, shopWindow, type SalesRange, type Window } from "@/lib/admin/sales/range";
 import { productStock, shopifyOrderUrl, storeSales, type StoreSales } from "@/lib/admin/sales/shopify";
-import { adSpend, adsOverview, creatives, metaAdsConfigured } from "@/lib/admin/sales/meta";
+import { adSpend, adsOverview, creatives, metaAdsConfigured, tokenStatus, type Result, type TokenStatus } from "@/lib/admin/sales/meta";
 import { marginEditable, marginPct } from "@/lib/admin/sales/settings";
 import { cn } from "@/lib/utils";
 import { BarList, Card, DeltaChip, FunnelBars, Kpi, KpiGrid, Mini, RateChip, StatStrip, Thumb, ThumbRow } from "./parts";
@@ -295,10 +295,39 @@ const CAMPAIGN_COLUMNS: Column[] = [
   { key: "linkCtr", label: "Link CTR", kind: "pct", tone: { good: 1.5, ok: 0.8 } },
 ];
 
+/**
+ * One line on the token itself: working and until when, or refused by Meta
+ * with the steps to make a new one. A refused token otherwise shows up only as
+ * every Meta view failing.
+ */
+function MetaToken({ status }: { status: Result<TokenStatus> }) {
+  if (!status.ok) return null;
+  const t = status.data;
+  if (!t.valid) {
+    return (
+      <Notice tone="warn" title={`Meta refuses the token: ${t.error ?? "not valid"}`}>
+        It has been revoked or has expired, so make a new one: Business settings → Users → System users → admin → Generate new token
+        (app QUINTHOME DASHBOARD APP, expiry Never, permission <code>ads_read</code>). Paste it into <code>META_ADS_TOKEN</code> in Vercel
+        (Settings → Environment Variables), then redeploy. Paste it nowhere else.
+      </Notice>
+    );
+  }
+  const days = t.daysLeft;
+  return (
+    <Notice tone={days != null && days < 14 ? "warn" : "ok"} title={t.expiresAt ? `Meta token works · expires ${dateTime(t.expiresAt)} (${days} days)` : "Meta token works · never expires"}>
+      {t.dataAccessExpiresAt ? <>Data access ends {dateTime(t.dataAccessExpiresAt)}. </> : null}
+      Meta can still revoke it. If it stops working, an email goes to the alert address the same day.
+    </Notice>
+  );
+}
+
 export async function AdsView({ range }: { range: SalesRange }) {
   if (!metaAdsConfigured) return <ConnectMeta />;
-  const res = await adsOverview(range.since, range.until);
-  if (!res.ok) return <Failed who="Meta" error={`${res.error}. The ad account may not report purchases, or the token lacks access.`} />;
+  const [res, token] = await Promise.all([adsOverview(range.since, range.until), tokenStatus()]);
+  if (!res.ok) {
+    if (token.ok && !token.data.valid) return <MetaToken status={token} />;
+    return <Failed who="Meta" error={`${res.error}. The ad account may not report purchases, or the token lacks access.`} />;
+  }
   const { current: c, previous: p, daily, campaigns } = res.data;
   const roasOk = c.roas != null && c.roas >= 2;
 
@@ -313,6 +342,7 @@ export async function AdsView({ range }: { range: SalesRange }) {
 
   return (
     <>
+      <MetaToken status={token} />
       <KpiGrid>
         <Kpi label="Revenue" tone="primary" value={money(c.revenue)} delta={<DeltaChip now={c.revenue} before={p.revenue} />} sub={`prev ${money(p.revenue)} · Meta's count`} />
         <Kpi label="Ad spend" value={money(c.spend)} delta={<DeltaChip now={c.spend} before={p.spend} neutral />} sub={`prev ${money(p.spend)}`} />

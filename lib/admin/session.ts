@@ -26,6 +26,17 @@ export const PASSWORD_PRINCIPAL = "passphrase";
  *  nothing else in /admin. Likewise not a valid shop domain. */
 export const MARKETING_PRINCIPAL = "marketing";
 
+/**
+ * Where to go after signing in, when somebody was sent to sign in from the
+ * page that approves Claude's connector (lib/mcp/oauth.ts). Only that page is
+ * honoured, and only as a path on this site, so it can't be used as an open
+ * redirect.
+ */
+export const RETURN_COOKIE = "quint_admin_return";
+export function returnPath(value: string | undefined): string | null {
+  return value && value.startsWith("/api/mcp/oauth/authorize?") ? value : null;
+}
+
 /** Eight hours. Long enough for a working day, short enough that a forgotten
  *  laptop stops mattering by morning. */
 export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 8;

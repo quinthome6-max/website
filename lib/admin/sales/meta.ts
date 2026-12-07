@@ -33,6 +33,82 @@ async function graph<T>(path: string, params: Record<string, string>): Promise<T
   return json as T;
 }
 
+/* -------------------------------------------------------------------------- */
+/* Token health                                                               */
+/* -------------------------------------------------------------------------- */
+
+export interface TokenStatus {
+  /** Meta answered and said the token is good. */
+  valid: boolean;
+  /** Set when Meta refused the token itself (revoked, expired, app blocked). */
+  refused: boolean;
+  /** ISO time the token stops working; null when it never expires. */
+  expiresAt: string | null;
+  /** Whole days until expiresAt; null when it never expires. */
+  daysLeft: number | null;
+  /** ISO time Meta stops returning data for it (user tokens only); null if none. */
+  dataAccessExpiresAt: string | null;
+  scopes: string[];
+  /** Meta's words when it is not valid. */
+  error: string | null;
+}
+
+const isoOrNull = (unix?: number) => (unix && unix > 0 ? new Date(unix * 1000).toISOString() : null);
+
+/**
+ * Asks Meta about the token itself (debug_token), so the Sales page and the
+ * daily check can say "working, never expires" or "Meta refuses it" before a
+ * view fails for no visible reason. On 7 Dec 2026 a never-expiring system-user
+ * token went from working to "Malformed access token" overnight: it had been
+ * revoked, not expired, so expiry alone is not enough to watch.
+ */
+export async function tokenStatus(): Promise<Result<TokenStatus>> {
+  if (!metaAdsConfigured) return { ok: false, error: "Meta Ads is not connected" };
+  try {
+    const qs = new URLSearchParams({ input_token: TOKEN as string, access_token: TOKEN as string });
+    const res = await fetch(`https://graph.facebook.com/${VERSION}/debug_token?${qs}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+    const json = (await res.json().catch(() => ({}))) as {
+      data?: {
+        is_valid?: boolean;
+        expires_at?: number;
+        data_access_expires_at?: number;
+        scopes?: string[];
+        error?: { message?: string };
+      };
+      error?: { message?: string; code?: number };
+    };
+    // Meta answers a dead token with an OAuth error (190 "Malformed access
+    // token" / "Error validating access token", 200 "API access blocked")
+    // instead of { is_valid: false }.
+    if (json.error) {
+      const refused = json.error.code === 190 || json.error.code === 200 || json.error.code === 102;
+      if (!refused) return { ok: false, error: json.error.message ?? `Meta HTTP ${res.status}` };
+      return {
+        ok: true,
+        data: { valid: false, refused: true, expiresAt: null, daysLeft: null, dataAccessExpiresAt: null, scopes: [], error: json.error.message ?? "Refused" },
+      };
+    }
+    const d = json.data ?? {};
+    return {
+      ok: true,
+      data: {
+        valid: d.is_valid === true,
+        refused: d.is_valid !== true,
+        expiresAt: isoOrNull(d.expires_at),
+        daysLeft: d.expires_at && d.expires_at > 0 ? Math.floor((d.expires_at * 1000 - Date.now()) / 86400000) : null,
+        dataAccessExpiresAt: isoOrNull(d.data_access_expires_at),
+        scopes: d.scopes ?? [],
+        error: d.is_valid === true ? null : (d.error?.message ?? "Meta says the token is not valid"),
+      },
+    };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 type Action = { action_type: string; value: string };
 interface InsightRow {
   campaign_id?: string;

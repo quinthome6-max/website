@@ -11,6 +11,7 @@ import { abandonedStoreConfigured, pingAbandonedStore, redisEnvNames } from "@/l
 import { getToken, shiprocketConfigured } from "@/lib/shiprocket/client";
 import { RESEND_API_KEY, ownOrderEmails } from "@/lib/email/config";
 import { orderEmailsReady } from "@/lib/email/ready";
+import { alertsBlocker } from "@/lib/abandoned/alerts";
 
 export const dynamic = "force-dynamic";
 
@@ -147,6 +148,9 @@ export async function GET() {
         storeReachable: abandonedStoreConfigured ? await pingAbandonedStore() : false,
         // Names only. Empty means no Redis is connected to this deployment.
         redisVariablesVisible: redisEnvNames(),
+        // Alert emails to the team (lib/abandoned/alerts.ts): null when they
+        // can go out, otherwise the name of what is missing.
+        alertsBlockedBy: alertsBlocker(),
       },
       shiprocket: await (async () => {
         const base = {

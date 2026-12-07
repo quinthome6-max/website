@@ -1,0 +1,24 @@
+# Runs the abandoned-checkout alert sweep (and the daily Meta token check) on
+# the live site every 15 minutes. Vercel's Hobby plan only runs its own cron
+# once a day, so the schedule lives here. See lib/abandoned/alerts.ts.
+#
+# GitHub may start a scheduled run a few minutes late, and pauses schedules in
+# a repository with no commits for 60 days. Free for a public repository; if
+# the repository is made private, every-30-minutes keeps it within the free
+# 2,000 minutes a month.
+name: Abandoned-checkout alerts
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run the sweep on www.quinthome.in
+        run: curl -fsS --max-time 90 --retry 2 --retry-delay 20 https://www.quinthome.in/api/cron/abandoned-alerts

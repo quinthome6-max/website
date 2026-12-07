@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE } from "@/lib/seo";
+import { followUpMessage } from "@/lib/abandoned/follow-up";
 import { currentViewer } from "@/lib/admin/session";
 import {
   abandonedStoreConfigured,
@@ -82,30 +82,6 @@ function ago(iso: string, now: number): string {
   if (hours < 24) return `${hours} h ago`;
   const days = Math.round(hours / 24);
   return days === 1 ? "yesterday" : `${days} days ago`;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Follow-up message                                                          */
-/* -------------------------------------------------------------------------- */
-
-function restoreUrl(r: AbandonedCheckout): string | null {
-  return r.restoreToken
-    ? `${SITE}/api/cart/restore?t=${encodeURIComponent(r.restoreToken)}`
-    : null;
-}
-
-function message(r: AbandonedCheckout): string {
-  const first = r.customerName.split(" ")[0];
-  const bag = r.items.map((i) => (i.quantity > 1 ? `${i.title} × ${i.quantity}` : i.title)).join(", ");
-  const link = restoreUrl(r);
-  return (
-    `Hi${first ? ` ${first}` : ""}, this is Quint Home. ` +
-    `We noticed you didn't finish your order${bag ? ` (${bag})` : ""}. ` +
-    (link
-      ? `Your bag is saved here, ready to complete: ${link} `
-      : `Your bag is still waiting at ${SITE}/cart. `) +
-    `Happy to help with any questions.`
-  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -363,7 +339,7 @@ export default async function AbandonedPage({
                   const s = STATUS[status];
                   const fresh = !r.paidAs && !r.recovered && now - Date.parse(r.updatedAt) < IN_PROGRESS_MS;
                   const digits = r.phone.replace(/\D/g, "");
-                  const text = message(r);
+                  const text = followUpMessage(r);
                   const open = status === "form" || status === "payment" || status === "contacted";
                   return (
                     <li

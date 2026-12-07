@@ -4,11 +4,13 @@ import {
   ADMIN_SESSION_MAX_AGE,
   MARKETING_PRINCIPAL,
   PASSWORD_PRINCIPAL,
+  RETURN_COOKIE,
   adminPasswordConfigured,
   issueSession,
   marketingPasswordConfigured,
   marketingPasswordMatches,
   passwordMatches,
+  returnPath,
 } from "@/lib/admin/session";
 
 export const dynamic = "force-dynamic";
@@ -116,10 +118,12 @@ export async function POST(request: NextRequest) {
   const session = issueSession(principal, now + ADMIN_SESSION_MAX_AGE * 1000);
   if (!session) return back("config");
 
-  const home = principal === MARKETING_PRINCIPAL ? "/admin/abandoned" : "/admin";
+  const returnTo = principal === MARKETING_PRINCIPAL ? null : returnPath(request.cookies.get(RETURN_COOKIE)?.value);
+  const home = returnTo ?? (principal === MARKETING_PRINCIPAL ? "/admin/abandoned" : "/admin");
   const res = NextResponse.redirect(new URL(home, request.url), 303);
   res.cookies.set(ADMIN_COOKIE, session, {
     httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: ADMIN_SESSION_MAX_AGE,
   });
+  res.cookies.delete(RETURN_COOKIE);
   return res;
 }
