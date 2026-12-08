@@ -18,7 +18,7 @@ comes from Shopify and may differ (e.g. during a sale).
 
 | # | Product | Page | Price | Model | In sitemap | Product schema | Reviews / stars | Merchant fields | Copy |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | The Monolith | [/range/monolith](https://www.quinthome.in/range/monolith) | ₹18,999 (list ₹23,750) | A326 | ✅ | ✅ one Offer per finish (17 Oct) | ⬜ none yet | ✅ | ✅ 84–123 words |
+| 1 | The Monolith | [/range/monolith](https://www.quinthome.in/range/monolith) | Black ₹18,999 (list ₹23,750), default; gold +₹5,000 from 8 Dec (set in Shopify) | A326 | ✅ | ✅ one Offer per finish (17 Oct) | ⬜ none yet | ✅ | ✅ 84–123 words |
 | 2 | The Loom | [/range/loom](https://www.quinthome.in/range/loom) | ₹11,999 (list ₹14,999) | A974 | ✅ | ✅ | ⬜ | ✅ | ✅ |
 | 3 | The Ember | [/range/ember](https://www.quinthome.in/range/ember) | ₹8,799 (list ₹10,999) | A-T370 | ✅ | ✅ | ⬜ | ✅ | ✅ |
 | 4 | The Pillar | [/range/pillar](https://www.quinthome.in/range/pillar) | ₹11,999 (list ₹14,999) | A-T302 | ✅ | ✅ | ⬜ | ✅ | ✅ |

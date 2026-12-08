@@ -20,6 +20,16 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-12-08 — The Monolith: matte black is the default; gold to be priced ₹5,000 higher
+- **What:**
+  - The Monolith page opens on matte black (it opened on gold). The top-level photo, gallery, tagline, description and key features follow black, so do the range cards, the Product markup description and the main share JPEG (`monolith-black.jpg`, a new URL; `monolith.jpg` is the old gold one). `?finish=gold` still opens gold.
+  - Merchant feed: each finish listing now carries its own finish's description (the black listing used to carry the gold text).
+  - Meta description: "From {price}", and "matte black or brushed gold".
+  - Guides that said "The Monolith (₹18,999), in brushed gold or matte black" now say "from ₹18,999" (journal-guides, diffuser-vs-candle-vs-agarbatti, corporate-gifts-india).
+- **Why:** client decision. Gold goes up by ₹5,000 (₹18,999 → ₹23,999), black stays ₹18,999. The price is changed in Shopify, which sets every price on the site, the Offers and the feed. With black as the default, the page's first price is the lowest, matching the "from" price on the range and in the meta description.
+- **Where:** `lib/data/diffusers.ts`, `lib/data/product-images.ts`, `app/feeds/products.xml/route.ts`, the three guides.
+- **Check:** after the Shopify change, the page shows ₹18,999 on black and ₹23,999 on gold, the JSON-LD has one Offer per finish at those prices, and Merchant Center picks up the gold price at its next feed fetch.
+
 ## 2026-12-03 — Finding: ChatGPT shows other brands' images for Quint Home products
 - **What:** ChatGPT answers about Quint Home showed images of similar products, not ours. ChatGPT takes its images largely from Bing's image index, so Bing Images was checked:
   - "Quint Home Monolith diffuser": 1 of 35 results is from quinthome.in. The rest are No17 Therapy's "Monolith Diffuser", LOOOPS's "Quint" aroma diffuser, IndiaMART and Pinterest.

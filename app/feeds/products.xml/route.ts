@@ -96,6 +96,9 @@ async function diffuserItems(d: Diffuser): Promise<FeedItem[]> {
         id: String(numericId(v.id) ?? v.id),
         groupId: d.slug,
         title: `${base.title} — ${v.title}`,
+        // Each finish's own copy: the Monolith's gold listing used to carry
+        // the product-level text, and now that is the matte black one.
+        description: firstParagraph(color?.description ?? d.description),
         // Opens the page on this finish (components/product/diffuser-hero.tsx).
         link: color ? `${base.link}?finish=${encodeURIComponent(color.name.toLowerCase())}` : base.link,
         // JPEG main image (accepted everywhere), WebP gallery after it.

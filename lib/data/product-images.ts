@@ -5,6 +5,14 @@
 // (some WhatsApp versions and AI chat tools skip it). Regenerate a file when
 // a product's main photo changes, under a new name if the photo is replaced.
 
+/**
+ * Products whose main photo is one of their finishes, so the main JPEG is
+ * that finish's. The Monolith opens on matte black (8 Dec 2026); before that
+ * its main photo was the gold one, which monolith.jpg still holds.
+ */
+const MAIN_FINISH: Record<string, string> = { monolith: "black" };
+
 export function productJpeg(slug: string, finish?: string): string {
-  return `/images/products/${finish ? `${slug}-${finish.toLowerCase()}` : slug}.jpg`;
+  const f = finish ?? MAIN_FINISH[slug];
+  return `/images/products/${f ? `${slug}-${f.toLowerCase()}` : slug}.jpg`;
 }
