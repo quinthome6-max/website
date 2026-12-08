@@ -215,8 +215,6 @@ export function DiffuserHero({
               // key-features sheet closes the gallery.
               cards={product.guideImages ? [] : [{ key: "specs", thumbLabel: "Specs", content: specsCard }]}
               after={!product.guideImages && product.featuresImage ? [product.featuresImage] : []}
-              // The vertical film closes the gallery.
-              film={product.reel}
             />
           </FadeUp>
         </div>

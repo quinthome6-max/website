@@ -11,29 +11,31 @@ const watchReduce = (change: () => void) => {
   return () => mq.removeEventListener("change", change);
 };
 
+/** iPhone Safari can't make a page element full screen, only a video. */
+type IOSVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+
 const button =
   "flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--color-white)]/30 bg-black/35 text-[color:var(--color-white)]/85 backdrop-blur-sm transition-colors duration-300 hover:text-[color:var(--color-white)]";
 
 /**
  * A product film, filling its (positioned) parent. Muted and looping, it
- * plays while it is `active` (the gallery passes whether its slide is
- * showing) and a good part of it is on screen. With preload="none" nothing
+ * plays while a good part of it is on screen. With preload="none" nothing
  * downloads until it first plays, so the page weighs what it did before.
  * Visitors who ask for less motion get the still and a play button.
  */
 export function FilmPlayer({
   film,
-  active = true,
   fit = "cover",
 }: {
   film: ProductFilm;
-  active?: boolean;
-  /** "contain" shows the whole frame, e.g. a vertical film in a 4:5 slide. */
+  /** "contain" always shows the whole frame. Full screen always does. */
   fit?: "cover" | "contain";
 }) {
+  const box = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
-  const playing = active && inView;
+  const [fullScreen, setFullScreen] = useState(false);
+  const playing = inView || fullScreen;
 
   useEffect(() => {
     const el = ref.current;
@@ -46,6 +48,13 @@ export function FilmPlayer({
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  useEffect(() => {
+    const change = () => setFullScreen(document.fullscreenElement === box.current);
+    document.addEventListener("fullscreenchange", change);
+    return () => document.removeEventListener("fullscreenchange", change);
+  }, []);
+
   const reduceMotion = useSyncExternalStore(
     watchReduce,
     () => window.matchMedia(REDUCE).matches,
@@ -77,8 +86,25 @@ export function FilmPlayer({
     }
   };
 
+  // The frame goes full screen with its buttons. iPhones can only do that to
+  // the video itself, in their own player (which has its own controls).
+  const toggleFullScreen = () => {
+    const v = ref.current as IOSVideo | null;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+      return;
+    }
+    setPausedByVisitor(false);
+    if (document.fullscreenEnabled && box.current?.requestFullscreen) {
+      box.current.requestFullscreen().catch(() => {});
+    } else if (v?.webkitEnterFullscreen) {
+      v.play().catch(() => {});
+      v.webkitEnterFullscreen();
+    }
+  };
+
   return (
-    <>
+    <div ref={box} className="absolute inset-0 bg-black">
       <video
         ref={ref}
         muted={!soundOn}
@@ -89,12 +115,18 @@ export function FilmPlayer({
         aria-label={film.label}
         className={cn(
           "absolute inset-0 h-full w-full",
-          fit === "contain" ? "object-contain" : "object-cover"
+          fit === "contain" || fullScreen ? "object-contain" : "object-cover"
         )}
       >
         <source src={film.src} type="video/mp4" />
       </video>
-      <div className="absolute bottom-4 right-4 z-10 flex gap-2">
+      {/* Bottom left: the WhatsApp button sits over the bottom right. */}
+      <div
+        className={cn(
+          "absolute z-10 flex gap-2",
+          fullScreen ? "bottom-6 left-6" : "bottom-4 left-4"
+        )}
+      >
         <button
           type="button"
           onClick={() => setPausedByVisitor(!paused)}
@@ -141,8 +173,31 @@ export function FilmPlayer({
             )}
           </svg>
         </button>
+        <button
+          type="button"
+          onClick={toggleFullScreen}
+          aria-label={fullScreen ? "Leave full screen" : "Watch full screen"}
+          className={button}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="h-4 w-4"
+          >
+            {fullScreen ? (
+              <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+            ) : (
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            )}
+          </svg>
+        </button>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -152,5 +207,19 @@ export function InViewFilm({ film, className }: { film: ProductFilm; className?:
     <div className={cn("relative aspect-video overflow-hidden bg-black", className)}>
       <FilmPlayer film={film} />
     </div>
+  );
+}
+
+/**
+ * A vertical film on a black band the width of the page, as tall as the
+ * screen allows under the header, the whole frame always in view.
+ */
+export function ReelBand({ film }: { film: ProductFilm }) {
+  return (
+    <section className="bg-black md:py-6">
+      <div className="relative mx-auto aspect-[9/16] w-full max-w-[calc((100svh_-_4.5rem)*9/16)] md:max-w-[calc((100svh_-_8rem)*9/16)]">
+        <FilmPlayer film={film} fit="contain" />
+      </div>
+    </section>
   );
 }
