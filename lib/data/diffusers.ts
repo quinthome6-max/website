@@ -402,6 +402,18 @@ const diffusersByDefinition: Diffuser[] = [
       "/images/diffusers/clock-at370/ember-guide-05.webp",
     ],
     video: "https://res.cloudinary.com/dnv4kq8ml/video/upload/Video_Display_gggg5v.mp4",
+    // The client's films (7 Dec 2026), cut down from 50 MB masters to
+    // 720p. Neither loads until a visitor opens the slide or scrolls to it.
+    reel: {
+      src: "/videos/ember-reel.mp4",
+      poster: "/images/diffusers/clock-at370/ember-reel-poster.webp",
+      label: "The Ember's breathing amber light and LED clock, being filled with oil and set from the app",
+    },
+    film: {
+      src: "/videos/ember-film.mp4",
+      poster: "/images/diffusers/clock-at370/ember-film-poster.webp",
+      label: "The Ember at home: its natural breathing light, LED clock and Bluetooth remote control",
+    },
     gallery: [
       "/images/diffusers/clock-at370/ember-v2-01.webp",
       "/images/diffusers/clock-at370/ember-v2-02.webp",

@@ -49,6 +49,15 @@ export interface DiffuserColor {
   keyFeatures?: string[];
 }
 
+/** A film on a product page: a web-sized MP4 in public/videos and a still. */
+export interface ProductFilm {
+  src: string;
+  /** A frame from the film, shown until it plays. Same shape as the film. */
+  poster: string;
+  /** What the film shows, for screen readers. */
+  label: string;
+}
+
 export interface Diffuser {
   slug: string;
   /** Manufacturer model code from the product catalogue, e.g. "A815". */
@@ -107,6 +116,10 @@ export interface Diffuser {
   guideImages?: string[];
   /** Optional product video (vertical, muted autoplay loop) for the PDP. */
   video?: string;
+  /** Vertical film, shown whole as the last slide of the page gallery. */
+  reel?: ProductFilm;
+  /** Landscape film, shown under the description. */
+  film?: ProductFilm;
   finish: string;
   height: string;
   /** Present when the model ships in more than one colour/finish. The top-level
