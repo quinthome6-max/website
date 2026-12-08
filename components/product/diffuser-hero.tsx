@@ -5,7 +5,6 @@ import { FadeUp } from "@/components/motion/fade-up";
 import { Breadcrumbs, CATEGORY_CRUMB } from "@/components/layout/breadcrumbs";
 import { Monogram } from "@/components/brand/logo";
 import { ProductGallery } from "@/components/product/product-gallery";
-import { InViewFilm } from "@/components/product/film-player";
 import { AddToBag } from "@/components/product/add-to-bag";
 import { MobileBuyBar } from "@/components/product/mobile-buy-bar";
 import { OilPicker } from "@/components/product/oil-picker";
@@ -215,6 +214,8 @@ export function DiffuserHero({
               // key-features sheet closes the gallery.
               cards={product.guideImages ? [] : [{ key: "specs", thumbLabel: "Specs", content: specsCard }]}
               after={!product.guideImages && product.featuresImage ? [product.featuresImage] : []}
+              // The vertical film closes the gallery.
+              film={product.reel}
             />
           </FadeUp>
         </div>
@@ -432,8 +433,6 @@ export function DiffuserHero({
                   {product.bestFor.join("  ·  ")}
                 </span>
               </div>
-              {/* The landscape film, under the description it shows. */}
-              {product.film && <InViewFilm film={product.film} className="mt-8" />}
             </div>
           </FadeUp>
 

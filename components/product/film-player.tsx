@@ -19,23 +19,30 @@ const button =
 
 /**
  * A product film, filling its (positioned) parent. Muted and looping, it
- * plays while a good part of it is on screen. With preload="none" nothing
+ * plays while it is `active` (the gallery passes whether its slide is
+ * showing) and a good part of it is on screen. With preload="none" nothing
  * downloads until it first plays, so the page weighs what it did before.
  * Visitors who ask for less motion get the still and a play button.
  */
 export function FilmPlayer({
   film,
+  active = true,
   fit = "cover",
+  controls = "left",
 }: {
   film: ProductFilm;
+  active?: boolean;
   /** "contain" always shows the whole frame. Full screen always does. */
   fit?: "cover" | "contain";
+  /** Bottom corner for the buttons. Left by default: the WhatsApp button
+   *  sits over the bottom right of the screen. */
+  controls?: "left" | "right";
 }) {
   const box = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
-  const playing = inView || fullScreen;
+  const playing = active && (inView || fullScreen);
 
   useEffect(() => {
     const el = ref.current;
@@ -120,11 +127,13 @@ export function FilmPlayer({
       >
         <source src={film.src} type="video/mp4" />
       </video>
-      {/* Bottom left: the WhatsApp button sits over the bottom right. */}
       <div
         className={cn(
           "absolute z-10 flex gap-2",
-          fullScreen ? "bottom-6 left-6" : "bottom-4 left-4"
+          fullScreen ? "bottom-6" : "bottom-4",
+          controls === "left"
+            ? fullScreen ? "left-6" : "left-4"
+            : fullScreen ? "right-6" : "right-4"
         )}
       >
         <button
@@ -201,23 +210,15 @@ export function FilmPlayer({
   );
 }
 
-/** A landscape film in its own 16:9 frame, playing while it is on screen. */
-export function InViewFilm({ film, className }: { film: ProductFilm; className?: string }) {
-  return (
-    <div className={cn("relative aspect-video overflow-hidden bg-black", className)}>
-      <FilmPlayer film={film} />
-    </div>
-  );
-}
-
 /**
- * A vertical film on a black band the width of the page, as tall as the
- * screen allows under the header, the whole frame always in view.
+ * A landscape film on a black band across the page: the full width of a
+ * phone, and on wider screens as large as fits under the header, the whole
+ * frame always in view.
  */
-export function ReelBand({ film }: { film: ProductFilm }) {
+export function FilmBand({ film }: { film: ProductFilm }) {
   return (
     <section className="bg-black md:py-6">
-      <div className="relative mx-auto aspect-[9/16] w-full max-w-[calc((100svh_-_4.5rem)*9/16)] md:max-w-[calc((100svh_-_8rem)*9/16)]">
+      <div className="relative mx-auto aspect-video w-full md:max-w-[calc((100svh_-_8rem)*16/9)]">
         <FilmPlayer film={film} fit="contain" />
       </div>
     </section>

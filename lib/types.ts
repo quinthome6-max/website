@@ -116,9 +116,9 @@ export interface Diffuser {
   guideImages?: string[];
   /** Optional product video (vertical, muted autoplay loop) for the PDP. */
   video?: string;
-  /** Vertical film, shown whole on a band of its own above the reviews. */
+  /** Vertical film, shown whole as the last slide of the page gallery. */
   reel?: ProductFilm;
-  /** Landscape film, shown under the description. */
+  /** Landscape film, on a band of its own just above the reviews. */
   film?: ProductFilm;
   finish: string;
   height: string;

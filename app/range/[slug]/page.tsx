@@ -26,7 +26,7 @@ import {
 } from "@/lib/shopify/commerce";
 import { ScentFinder } from "@/components/sections/scent-finder";
 import { ReviewsSection } from "@/components/reviews/reviews-section";
-import { ReelBand } from "@/components/product/film-player";
+import { FilmBand } from "@/components/product/film-player";
 import { approvedReviews, summarize } from "@/lib/reviews/store";
 import type { FragranceOil } from "@/lib/types";
 
@@ -206,8 +206,8 @@ export default async function ProductPage({
         reviewSummary={reviewSummary}
       />
 
-      {/* §  FILM  –  the vertical film, whole and as tall as the screen */}
-      {product.reel && <ReelBand film={product.reel} />}
+      {/* §  FILM  –  the landscape film, whole and as large as the screen allows */}
+      {product.film && <FilmBand film={product.film} />}
 
       {/* §  REVIEWS  –  just above the comparison */}
       <ReviewsSection slug={product.slug} productName={product.name} reviews={reviews} />

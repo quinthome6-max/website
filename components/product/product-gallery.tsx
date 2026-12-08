@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { photoAlt } from "@/lib/data/image-alts";
+import { FilmPlayer } from "@/components/product/film-player";
+import type { ProductFilm } from "@/lib/types";
 
 /** A designed (non-photo) slide shown after the first image, e.g. a spec sheet. */
 export interface GalleryCard {
@@ -19,13 +21,16 @@ interface Props {
   alt: string;
   /** Optional designed slides (shown after the first photo), each with a thumb. */
   cards?: GalleryCard[];
-  /** Images shown after the cards, e.g. the key-features sheet, last. */
+  /** Images shown after the cards, e.g. the key-features sheet. */
   after?: string[];
+  /** A vertical film, the very last slide, shown whole on a black ground. */
+  film?: ProductFilm;
 }
 
 type Slide =
   | { kind: "image"; key: string; src: string }
-  | { kind: "card"; key: string; card: GalleryCard };
+  | { kind: "card"; key: string; card: GalleryCard }
+  | { kind: "film"; key: string; film: ProductFilm };
 
 /**
  * Editorial gallery – vertically stacked thumbs on the left,
@@ -33,15 +38,16 @@ type Slide =
  * No carousels with dots – switch via small numbered thumbs.
  * The first photo leads; optional designed `cards` (e.g. a specifications
  * sheet) come straight after it, then the other photos, then any `after`
- * images.
+ * images, then the film.
  */
-export function ProductGallery({ images, alt, cards = [], after = [] }: Props) {
+export function ProductGallery({ images, alt, cards = [], after = [], film }: Props) {
   const photo = (src: string) => ({ kind: "image" as const, key: src, src });
   const slides: Slide[] = [
     ...images.slice(0, 1).map(photo),
     ...cards.map((card) => ({ kind: "card" as const, key: card.key, card })),
     ...images.slice(1).map(photo),
     ...after.map(photo),
+    ...(film ? [{ kind: "film" as const, key: film.src, film }] : []),
   ];
   const total = slides.length;
   const [active, setActive] = useState(0);
@@ -79,6 +85,28 @@ export function ProductGallery({ images, alt, cards = [], after = [] }: Props) {
                 {/* The button's aria-label names it for screen readers; the
                     alt is for search engines, which flag empty ones. */}
                 <Image src={slide.src} alt={photoAlt(slide.src, alt)} fill sizes="64px" className="object-cover" />
+              </button>
+            ) : slide.kind === "film" ? (
+              <button
+                key={slide.key}
+                type="button"
+                onMouseEnter={select}
+                onFocus={select}
+                onClick={select}
+                className={cn(
+                  "relative aspect-[4/5] w-14 shrink-0 overflow-hidden border bg-black transition-all duration-500",
+                  on
+                    ? "border-[color:var(--color-charcoal)]"
+                    : "border-transparent opacity-60 hover:opacity-100"
+                )}
+                aria-label={`Play the film (${i + 1} of ${total})`}
+              >
+                <Image src={slide.film.poster} alt={slide.film.label} fill sizes="64px" className="object-cover" />
+                <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="ml-0.5 h-4 w-4 text-[color:var(--color-white)]">
+                    <path d="M7 4.5v15l12.5-7.5L7 4.5Z" />
+                  </svg>
+                </span>
               </button>
             ) : (
               <button
@@ -123,6 +151,10 @@ export function ProductGallery({ images, alt, cards = [], after = [] }: Props) {
                 sizes="(min-width: 768px) 520px, 100vw"
                 className="object-cover"
               />
+            ) : slide.kind === "film" ? (
+              <div className="absolute inset-0 bg-black">
+                <FilmPlayer film={slide.film} active={active === i} fit="contain" controls="right" />
+              </div>
             ) : (
               slide.card.content
             )}
