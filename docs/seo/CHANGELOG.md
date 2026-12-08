@@ -29,6 +29,7 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 - **Why:** client decision. Gold goes up by ₹5,000 (₹18,999 → ₹23,999), black stays ₹18,999. The price is changed in Shopify, which sets every price on the site, the Offers and the feed. With black as the default, the page's first price is the lowest, matching the "from" price on the range and in the meta description.
 - **Where:** `lib/data/diffusers.ts`, `lib/data/product-images.ts`, `app/feeds/products.xml/route.ts`, the three guides.
 - **Check:** after the Shopify change, the page shows ₹18,999 on black and ₹23,999 on gold, the JSON-LD has one Offer per finish at those prices, and Merchant Center picks up the gold price at its next feed fetch.
+- **Follow-up (same day):** gold set in Shopify to ₹23,999, compare-at ₹28,750; black unchanged. Live page and JSON-LD checked: gold ₹23,999 struck from ₹28,750, black ₹18,999 struck from ₹23,750. The gift guide's "Under ₹20,000" line (`lib/data/journal.ts`) now names the matte black Monolith; gold costs more.
 
 ## 2026-12-03 — Finding: ChatGPT shows other brands' images for Quint Home products
 - **What:** ChatGPT answers about Quint Home showed images of similar products, not ours. ChatGPT takes its images largely from Bing's image index, so Bing Images was checked:

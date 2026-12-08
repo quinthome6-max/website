@@ -136,7 +136,7 @@ export const journal: JournalPost[] = [
       "The Drift sits in this band too, for the car: it stands in a cup holder and starts and stops with the engine. It ships without the free oil, so add a bottle to the order, and it has no app; two buttons set its intensity and run time.",
       "Under ₹10,000. [The Ember](/range/ember) is a diffuser and a bedside clock in one, and the clock sets itself by network time. A thoughtful gift for parents, or for anyone who will keep it beside the bed. Its app is paired once and needs no Wi-Fi or account.",
       "Under ₹15,000. The Loom, wrapped in a soft fabric exterior, and The Pillar, which runs two scents at once from separate bottles, are made for living rooms and bedrooms. The Loom is set by hand at a simple knob, for anyone who would rather not use an app.",
-      "Under ₹20,000. [The Monolith](/range/monolith) is a cordless aluminium column in brushed gold or matte black. It runs on a built-in rechargeable battery and covers up to 1,075 sq ft. It is the one to choose when the gift should be seen.",
+      "Under ₹20,000. [The Monolith](/range/monolith) in matte black is a cordless aluminium column; the brushed gold one costs more. It runs on a built-in rechargeable battery and covers up to 1,075 sq ft. It is the one to choose when the gift should be seen.",
       "[[shop: loom, pillar, monolith | Arrive with their first oil]]",
       "## What should you give for a housewarming or griha pravesh?",
       "A new house smells of paint and packing boxes until someone gives it a scent of its own. That makes fragrance one of the most fitting housewarming gifts there is: it is often the first thing that makes a new house feel lived in.",

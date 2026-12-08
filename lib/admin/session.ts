@@ -137,7 +137,7 @@ export async function requireStaff(): Promise<string> {
  * than the section falling open to anyone who guesses an empty string.
  */
 export const adminPasswordConfigured = (): boolean =>
-  Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 8);
+  passphrase(process.env.ADMIN_PASSWORD).length >= 8;
 
 /**
  * Compared in constant time and over digests rather than the raw strings, so
@@ -153,16 +153,25 @@ export function passwordMatches(candidate: string): boolean {
  * checkouts and nothing else. Unset (or under 8 characters) means closed.
  */
 export const marketingPasswordConfigured = (): boolean =>
-  Boolean(process.env.MARKETING_PASSWORD && process.env.MARKETING_PASSWORD.length >= 8);
+  passphrase(process.env.MARKETING_PASSWORD).length >= 8;
 
 export function marketingPasswordMatches(candidate: string): boolean {
   return secretMatches(candidate, process.env.MARKETING_PASSWORD);
 }
 
+/**
+ * A passphrase without the spaces or line break that a paste into Vercel,
+ * or a phone keyboard, can add at either end.
+ */
+function passphrase(v: string | undefined): string {
+  return (v ?? "").trim();
+}
+
 function secretMatches(candidate: string, expected: string | undefined): boolean {
-  if (!expected || expected.length < 8) return false;
-  const a = crypto.createHash("sha256").update(candidate, "utf8").digest();
-  const b = crypto.createHash("sha256").update(expected, "utf8").digest();
+  const want = passphrase(expected);
+  if (want.length < 8) return false;
+  const a = crypto.createHash("sha256").update(passphrase(candidate), "utf8").digest();
+  const b = crypto.createHash("sha256").update(want, "utf8").digest();
   return crypto.timingSafeEqual(a, b);
 }
 
