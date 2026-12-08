@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { currentViewer } from "@/lib/admin/session";
+import { currentStaffShop } from "@/lib/admin/session";
 import {
   listSubscribers,
   removeSubscriber,
@@ -24,10 +24,10 @@ function cell(v: string): string {
 /**
  * The subscribed addresses as CSV, for Shopify Email or any mailing tool.
  * Guarded here as well as by the /admin layout, since a route handler does not
- * inherit it. Open to staff and the marketing sign-in, as the page is.
+ * inherit it. Staff only, as the page is.
  */
 export async function GET(request: Request): Promise<Response> {
-  if (!(await currentViewer())) {
+  if (!(await currentStaffShop())) {
     return NextResponse.json({ error: "Not authorised" }, { status: 401 });
   }
   if (new URL(request.url).searchParams.get("format") !== "csv") {
@@ -51,7 +51,7 @@ export async function GET(request: Request): Promise<Response> {
 
 /** Unsubscribe, resubscribe or delete one address, then back to the list. */
 export async function POST(request: Request): Promise<NextResponse> {
-  if (!(await currentViewer())) {
+  if (!(await currentStaffShop())) {
     return NextResponse.json({ error: "Not authorised" }, { status: 401 });
   }
   const form = await request.formData();

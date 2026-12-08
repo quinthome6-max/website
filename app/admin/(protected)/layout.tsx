@@ -21,7 +21,7 @@ export default async function AdminLayout({
 }) {
   const viewer = await currentViewer();
   if (!viewer) redirect("/admin/login");
-  // The marketing passphrase opens abandoned checkouts and subscribers only.
+  // The guest (marketing) passphrase opens abandoned checkouts only.
   // Its menu shows nothing else, and each staff page also checks for itself
   // (requireStaff).
   const staff = viewer.role === "staff";

@@ -1,5 +1,4 @@
-import { redirect } from "next/navigation";
-import { currentViewer } from "@/lib/admin/session";
+import { requireStaff } from "@/lib/admin/session";
 import {
   joinedThisWeek,
   listSubscribers,
@@ -33,16 +32,16 @@ const WHEN = new Intl.DateTimeFormat("en-IN", {
 /**
  * Newsletter subscribers: everyone who signed up on the site (footer, the
  * Diwali band on the homepage, the end of a journal piece), with where they
- * signed up. Open to staff and to the marketing sign-in, who will write to
- * them. Each signup is also in Shopify as a customer who accepts marketing.
+ * signed up. Staff only: the guest (marketing) sign-in sees abandoned
+ * checkouts and nothing else (8 Dec 2026). Each signup is also in Shopify as
+ * a customer who accepts marketing.
  */
 export default async function SubscribersPage({
   searchParams,
 }: {
   searchParams: Promise<{ done?: string }>;
 }) {
-  const viewer = await currentViewer();
-  if (!viewer) redirect("/admin/login");
+  await requireStaff();
   const { done } = await searchParams;
 
   let subs: Subscriber[] | null = null;

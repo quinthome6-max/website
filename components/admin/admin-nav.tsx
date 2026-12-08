@@ -38,7 +38,7 @@ const ITEMS: Item[] = [
   { href: "/admin/invoices", label: "Manual invoices", icon: <IconInvoice />, staffOnly: true },
   { href: "/admin/invoice-folders", label: "Invoice folders", icon: <IconFolder />, staffOnly: true },
   { href: "/admin/abandoned", label: "Abandoned checkouts", icon: <IconCart />, staffOnly: false },
-  { href: "/admin/subscribers", label: "Subscribers", icon: <IconMail />, staffOnly: false },
+  { href: "/admin/subscribers", label: "Subscribers", icon: <IconMail />, staffOnly: true },
   { href: "/admin/payments", label: "Payments", icon: <IconCard />, staffOnly: true },
   { href: "/admin/reviews", label: "Reviews", icon: <IconStar />, staffOnly: true },
   { href: "/admin/gift-stock", label: "Gift stock", icon: <IconGift />, staffOnly: true },
