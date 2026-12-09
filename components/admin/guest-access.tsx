@@ -61,35 +61,42 @@ export function GuestAccessPanel({ on: initialOn, since: initialSince }: { on: b
   };
 
   return (
-    <details
-      className="mt-6 rounded-lg border border-[color:var(--color-rule)] bg-[color:var(--color-white)] px-5 py-4 text-[0.82rem] leading-[1.65]"
+    <section
+      aria-label="Team access"
+      className="mt-6 rounded-lg border border-[color:var(--color-rule)] bg-[color:var(--color-white)] px-5 py-4 text-[0.82rem] leading-[1.6]"
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-        <span className="font-medium text-[color:var(--color-charcoal)]">Share this page with your team</span>
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-[0.62rem] uppercase tracking-[0.16em] ${
-            on
-              ? "bg-[color:var(--color-verdant)] text-[color:var(--color-ivory)]"
-              : "border border-[color:var(--color-rule)] text-[color:var(--color-charcoal-soft)]"
-          }`}
-        >
-          Guest access {on ? "on" : "off"}
-        </span>
-      </summary>
-
-      <div className="mt-3 max-w-[44rem] text-[color:var(--color-charcoal-soft)]">
-        {on ? (
-          <p>
-            Guest access is on{since ? `, with a passphrase made ${since}` : ""}. Your teammate signs in at{" "}
-            <span className="text-[color:var(--color-charcoal)]">{SIGN_IN.replace("https://", "")}</span> in the{" "}
-            <b className="font-medium text-[color:var(--color-charcoal)]">Guest login</b> box and sees this page only.
+      {/* Always open, with the button in view: tucked into a collapsed bar,
+          it went unnoticed (9 Dec 2026). */}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 max-w-[40rem]">
+          <p className="flex flex-wrap items-center gap-2.5 font-medium text-[color:var(--color-charcoal)]">
+            Team access
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[0.6rem] font-normal uppercase tracking-[0.16em] ${
+                on
+                  ? "bg-[color:var(--color-verdant)] text-[color:var(--color-ivory)]"
+                  : "border border-[color:var(--color-rule)] text-[color:var(--color-charcoal-soft)]"
+              }`}
+            >
+              {on ? "On" : "Off"}
+            </span>
           </p>
-        ) : (
-          <p>
-            Give a teammate this page and nothing else. Make a guest passphrase and send it to them: they see
-            abandoned checkouts only, with no sales, orders, invoices or settings.
+          <p className="mt-1 text-[color:var(--color-charcoal-soft)]">
+            {on
+              ? `Teammates sign in with the guest passphrase${since ? ` made ${since}` : ""} and see this page only.`
+              : "Let a teammate see this page and nothing else: no sales, orders, invoices or settings."}
           </p>
-        )}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <button type="button" onClick={make} disabled={pending} className={btn.primary}>
+            {on ? "New passphrase" : "Add team member"}
+          </button>
+          {on && (
+            <button type="button" onClick={stop} disabled={pending} className={btn.danger}>
+              Turn off
+            </button>
+          )}
+        </div>
       </div>
 
       {passphrase && (
@@ -107,24 +114,14 @@ export function GuestAccessPanel({ on: initialOn, since: initialSince }: { on: b
           </div>
           <p className="mt-3 text-[color:var(--color-charcoal-soft)]">
             With the link <span className="text-[color:var(--color-charcoal)]">{SIGN_IN}</span>: they type it in the{" "}
-            <b className="font-medium text-[color:var(--color-charcoal)]">Guest login</b> box at the bottom. It is shown
-            only now. If it&rsquo;s lost, make a new one.
+            <b className="font-medium text-[color:var(--color-charcoal)]">Guest login</b> box at the bottom. Everyone on
+            the team can use the same one. It is shown only now; if it&rsquo;s lost, make a new one.
           </p>
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <button type="button" onClick={make} disabled={pending} className={btn.primary}>
-          {on ? "Make a new passphrase" : "Make a guest passphrase"}
-        </button>
-        {on && (
-          <button type="button" onClick={stop} disabled={pending} className={btn.danger}>
-            Turn off guest access
-          </button>
-        )}
-      </div>
       {on && !passphrase && (
-        <p className="mt-2 text-[0.72rem] text-[color:var(--color-charcoal-soft)]">
+        <p className="mt-3 text-[0.72rem] text-[color:var(--color-charcoal-soft)]">
           A new passphrase replaces the old one: it stops working, and anyone signed in with it is signed out.
         </p>
       )}
@@ -134,6 +131,6 @@ export function GuestAccessPanel({ on: initialOn, since: initialSince }: { on: b
           {message}
         </p>
       )}
-    </details>
+    </section>
   );
 }
