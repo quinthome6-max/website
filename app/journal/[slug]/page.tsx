@@ -66,7 +66,7 @@ export async function generateMetadata({
 }
 
 /**
- * Body blocks are plain strings with three light conventions, kept deliberately
+ * Body blocks are plain strings with a few light conventions, kept deliberately
  * small so the copy stays readable in lib/data/journal.ts and passes straight
  * through to /llms-full.txt as ordinary markdown.
  */
@@ -74,12 +74,23 @@ type Block =
   | { kind: "h2"; text: string; id: string }
   | { kind: "img"; alt: string; src: string }
   | { kind: "shop"; slugs: string[]; label?: string }
+  | { kind: "table"; head: string[]; rows: string[][] }
   | { kind: "p"; text: string };
+
+/** A markdown table in one block: a header row, a "| --- |" row, then rows. */
+function parseTable(raw: string): { head: string[]; rows: string[][] } | null {
+  const lines = raw.trim().split("\n");
+  if (lines.length < 3 || !lines.every((l) => l.startsWith("|")) || !/^\|[\s|:-]+\|$/.test(lines[1])) return null;
+  const cells = (l: string) => l.trim().slice(1, -1).split("|").map((c) => c.trim());
+  return { head: cells(lines[0]), rows: lines.slice(2).map(cells) };
+}
 
 function toBlock(raw: string): Block {
   // "[[shop: monolith, loom | Label]]" on its own: product cards, priced live.
   const shop = parseShopBlock(raw);
   if (shop) return { kind: "shop", ...shop };
+  const table = parseTable(raw);
+  if (table) return { kind: "table", ...table };
   if (raw.startsWith("## ")) {
     const text = raw.slice(3).trim();
     return { kind: "h2", text, id: anchorFor(text) };
@@ -301,7 +312,7 @@ export default async function JournalPostPage({
               </div>
             </FadeUp>
 
-            <div className="md:col-span-8">
+            <div className="min-w-0 md:col-span-8">
               <FadeUp delay={0.06}>
                 <p
                   className="text-balance"
@@ -343,6 +354,44 @@ export default async function JournalPostPage({
                     return (
                       <FadeUp key={i} delay={delay}>
                         <ShopBlock label={block.label} cards={cardsFor(block.slugs)} />
+                      </FadeUp>
+                    );
+                  }
+                  if (block.kind === "table") {
+                    // Wide tables scroll sideways inside their own box on a phone.
+                    const wide = block.head.length > 3;
+                    return (
+                      <FadeUp key={i} delay={delay}>
+                        <div className="overflow-x-auto" role="region" aria-label={block.head.filter(Boolean).join(", ")} tabIndex={0}>
+                          <table className={`w-full border-collapse text-left text-[0.9rem] leading-[1.55] ${wide ? "min-w-[38rem]" : ""}`}>
+                            <thead>
+                              <tr className="border-b border-[color:var(--color-charcoal)] align-bottom">
+                                {block.head.map((h, c) => (
+                                  <th key={c} scope="col" className="py-3 pr-4 text-[0.62rem] font-normal uppercase tracking-[0.2em] text-[color:var(--color-charcoal-soft)]">
+                                    {h}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {block.rows.map((row, r) => (
+                                <tr key={r} className="border-b border-[color:var(--color-rule)] align-top">
+                                  {row.map((cell, c) =>
+                                    c === 0 ? (
+                                      <th key={c} scope="row" className="py-3 pr-4 font-medium">
+                                        {withLinks(cell)}
+                                      </th>
+                                    ) : (
+                                      <td key={c} className="py-3 pr-4 text-[color:var(--color-charcoal-soft)]">
+                                        {withLinks(cell)}
+                                      </td>
+                                    )
+                                  )}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
                       </FadeUp>
                     );
                   }

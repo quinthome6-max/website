@@ -20,6 +20,60 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-12-10 — Growth plan, on-site part: 3 new articles, 4 guides upgraded, links to the pages Google hasn't indexed
+- **New articles:** how-to-make-your-house-smell-like-a-temple, best-diffuser-for-bathroom, anniversary-gifts-for-couples. 24 articles in all. Covers are cropped from our own product photos.
+- **Upgraded guides:**
+  - best-aroma-diffuser-for-home-india: title "Best Aroma Diffuser for Home in India, by Room & Budget", tables by room and by type, a section on cost.
+  - best-fragrance-oils-for-diffuser-india: title "Best Diffuser Fragrance Oils for Home in India, by Room", a table of all 8 oils, a candle section.
+  - how-to-use-a-waterless-diffuser: title "How to Use a Waterless Diffuser in 4 Easy Steps", new description, a steps table.
+  - what-is-a-waterless-diffuser: a comparison table.
+- **Category and product pages:** /range/waterless-diffusers (title "Waterless Aroma Diffusers India, from ₹3,999", "Waterless or ultrasonic?" section), /range/scented-candles (how to burn a soy candle evenly, 2 FAQs), /gifting (anniversary card, couples FAQ), /range/drift (title "The Drift Waterless Car Diffuser", description).
+- **Links added** to /gifting, /range/scented-candles, /range/soft-hour, /range/the-forest, /range/the-study and what-is-a-waterless-diffuser, the six pages missing from Google.
+- **Code:** journal articles can now hold a table (a markdown table in one block). Sitemap dates updated. 3 questions added to llms-facts.
+- **Why:** Search Console, 10 Nov to 7 Dec (entry below): these pages sit at positions 7 to 12 with few clicks, and the temple and bathroom searches had no page of their own.
+- **Not done:** links from other sites (set aside by the user). `returnFees` in the product markup: /shipping doesn't say who pays the courier on an exchange. The Pebble's voltage: the bathroom article leaves it out, because the spec on the site (AC 120V, 60Hz) doesn't match Indian mains and is still to be confirmed.
+- **Check:** compare the 28 days to 10 January with 107 clicks and 4,230 impressions. Watch the temple article replace the luxury-hotel one for "how to make your house smell like temple".
+
+## 2026-12-10 — Growth plan to 10 March 2027
+- **What:** `Quint-Home-SEO-Growth-Plan-Dec-2026.pdf` (kept out of this repo). Five moves, biggest first: links from other sites, Merchant Center free listings, the near-page-1 pages, the bigger subjects (gifts, cars, candles), YouTube and Pinterest. Articles drop to two a month.
+- **Found:**
+  - **Links report:** 2 external links, both from digiveritaz.com. No independent site links to us.
+  - **Not in Google, never crawled:** /gifting, /range/scented-candles, /range/soft-hour, /range/the-forest, /range/the-study. /journal/what-is-a-waterless-diffuser was last crawled on 15 July and isn't indexed. All six return 200 with a self-canonical and are in the sitemap.
+  - **Merchant listings:** 13 valid, 0 invalid. Optional `returnFees` and `validFrom` are missing on all 13.
+  - **Competitors' articles (public sitemaps):** SOSA at least 11,000, InstaCuppa 2,118, Isak 114. We have 21.
+- **Targets:** 250 clicks in 28 days by 31 January and 500 by 10 March (107 now); 10 linking sites by 10 March.
+- **Not checked:** Merchant Center, because the browser extension blocks it. On 12 Nov the feed had not been added.
+
+## 2026-12-10 — Search Console, 10 Nov to 7 Dec; article list re-ordered; robot access blocked by Google
+- **Found (28 days):** 107 clicks, 4,230 impressions, CTR 2.5%, average position 10.6, 451 queries. The October export (30 Sep to 26 Oct) had 41 clicks and 276 impressions.
+  - Most seen pages: best-fragrance-oils-for-diffuser-india (1,163 impressions, 7 clicks, position 11.6), best-aroma-diffuser-for-home-india (1,045, 11, 10.7), /range/waterless-diffusers (459, 14, 9.2).
+  - how-to-use-a-waterless-diffuser: 273 impressions at position 7.6 and no clicks.
+  - "how to make your house smell like temple": 124 impressions at position 8.0 and no clicks. Google shows the luxury-hotel article for it.
+  - Searches with "bathroom": 26 impressions at 11.3 and no clicks. Google shows best-aroma-diffuser-for-home-india.
+  - Page indexing: 48 indexed, 17 not (5 redirects, 7 crawled and not indexed, 5 discovered and not indexed). The 12 were not looked at individually.
+- **Article order now (replaces the 9 Dec list):**
+  1. How to make your house smell like a temple
+  2. Best diffuser for a bathroom
+  3. What an aroma diffuser costs in India ("how much does a diffuser cost", position 6.2)
+  4. Scenting a restaurant, hotel lobby or showroom
+  5. Anniversary and couple gifts for the home, by early January
+  - Held back: room freshener vs diffuser, and candle burning. Search Console shows almost no searches for them yet.
+- **Before new articles:** the two most seen guides sit at the foot of page 1, and how-to-use-a-waterless-diffuser needs a better title and description.
+- **Data access:** Google Cloud project `quinthome-seo`, service account `seo-reports`, both APIs on, key saved outside the repo. Search Console refused the address three times with "Failed to add user: email not found", a bug others have reported for new service accounts since April 2026. GA4 was not opened: the browser extension blocks analytics.google.com.
+- **Check:** add the address again as **Restricted** in Search Console, then run `seo_data.py check`.
+
+## 2026-12-09 — Next five journal articles proposed (nothing published)
+- **What:** five topics that none of the 21 live articles targets, in publishing order:
+  1. Diffuser for a bathroom (Pebble). 39 phrases in the long list.
+  2. Room freshener vs aroma diffuser. No live article targets "room freshener".
+  3. Scenting a restaurant, hotel lobby or showroom (Monolith, Hotel Credential oils, /businesses). The sector topics from T14.
+  4. Anniversary and Valentine's gifts for the home. Publish by early January.
+  5. How to burn a scented candle evenly, and how long it lasts (the three candles).
+- **Left out:** cooking smells (already a section of how-to-make-your-home-smell-good), best scent for the living room (best-fragrance-oils covers it room by room), cordless diffusers (belongs on the Monolith page).
+- **Data used:** Clarity for the last 3 days, Google autocomplete for India on 9 Dec, the keyword lists in `marketing/seo/keywords/`. **Not seen:** Search Console and GA4. There is no service-account key and no browser was connected. The newest Search Console export is from 29 Oct.
+- **Found in Clarity (3 days):** 34 sessions from Google (11 in the 13 Nov reading) and 6 from ChatGPT (12). Only two articles show any sessions: best-aroma-diffuser-for-home-india (2) and best-fragrance-oils-for-diffuser-india (1).
+- **Check:** re-order the list once Search Console queries are available (`docs/seo/04-data-access.md`).
+
 ## 2026-12-08 — The Monolith: matte black is the default; gold to be priced ₹5,000 higher
 - **What:**
   - The Monolith page opens on matte black (it opened on gold). The top-level photo, gallery, tagline, description and key features follow black, so do the range cards, the Product markup description and the main share JPEG (`monolith-black.jpg`, a new URL; `monolith.jpg` is the old gold one). `?finish=gold` still opens gold.

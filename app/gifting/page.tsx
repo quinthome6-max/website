@@ -54,11 +54,13 @@ const tiers = [
 
 const occasions = [
   { href: "/journal/housewarming-and-wedding-gifts-india", label: "Housewarming and wedding gifts", line: "Griha pravesh and wedding gifts by budget" },
+  { href: "/journal/anniversary-gifts-for-couples", label: "Anniversaries and Valentine's Day", line: "For couples, parents, a wife or a husband" },
   { href: "/journal/diwali-gifting-guide", label: "Festive gifting", line: "Premium, corporate and family gifts for the festive season" },
   { href: "/journal/corporate-gifts-india", label: "Corporate gifts", line: "For employees and clients, by budget" },
 ];
 
 const faq = [
+  { q: "What is a good home gift for a couple?", a: "Something they share and use often. The Pillar holds two scents, so each can choose one; the Ember suits a bedroom; a soy candle is the easy choice under ₹2,000." },
   { q: "Can you ship a gift directly to someone else?", a: "Yes. Enter their address at checkout and we ship to them anywhere in India." },
   { q: "How long does delivery take?", a: "Orders leave Mumbai within 3 business days and usually arrive 3–5 business days later. Order a week or more ahead of the occasion." },
   { q: "Is shipping free?", a: "On orders above ₹5,000. Below that, a flat ₹99 applies." },
@@ -113,7 +115,7 @@ export default async function GiftingPage() {
       <section className="border-t border-[color:var(--color-rule)] bg-[color:var(--color-ivory)] py-[var(--spacing-section)]">
         <div className="mx-auto max-w-[var(--container-content)] px-6 md:px-10">
           <h2 style={{ ...serif, fontSize: "var(--text-2xl)" }}>Gifts by occasion</h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {occasions.map((o) => (
               <li key={o.href}>
                 <Link href={o.href} className="group block h-full border border-[color:var(--color-rule)] bg-[color:var(--color-white)] p-5">

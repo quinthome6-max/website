@@ -51,6 +51,10 @@ const diffusersByDefinition: Diffuser[] = [
     category: "diffuser",
     tier: "entry",
     tagline: "Scent that travels with you.",
+    // Searches: "waterless car diffuser", "waterless diffuser for car" (Search Console, Dec 2026).
+    seoTitle: "The Drift Waterless Car Diffuser",
+    seoDescription:
+      "Waterless car diffuser that sits in a cup holder and starts and stops with the engine. Three strengths, real fragrance oil, no cartridge to replace. {price}.",
     description:
       "The Drift is the smallest diffuser in the range, turned from a single piece of aluminium alloy and sized to stand in a car cup holder, on a bathroom shelf or beside a basin. It works the same way the larger models do – fragrance oil atomised by air pressure, with no water, no heat and no cartridge to replace.\n\nTwo controls do everything. Mode sets how much scent the room gets, at a light, medium or strong setting. Timer sets how long it runs: one, two or four hours, releasing a measured burst every 15, 60 or 120 seconds. In a car it starts and stops with the engine, so it is scenting the cabin by the time you have pulled away.",
     priceINR: 3999,

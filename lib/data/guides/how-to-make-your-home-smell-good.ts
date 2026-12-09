@@ -33,7 +33,7 @@ export const post: JournalPost = {
     "Start with your pet's own things: wash its bedding and blankets regularly, vacuum where it sheds, and dry its paws after a wet monsoon walk.",
     "Then keep the scent gentle. Run the diffuser low on a short schedule, on a shelf out of reach of tails and paws, and keep the room where your pet sleeps free of fragrance, so it can always step away. Our diffusers have no flame, heat or water, the oils are composed to IFRA standards, and used as directed they are safe around children and pets. More in [are diffusers safe for pets and babies](/journal/are-diffusers-safe-for-pets-and-babies).",
     "## How do you make your home smell like a temple?",
-    "Keep the agarbatti or dhoop at the pooja corner, for the ritual itself. Elsewhere, a warm, woody oil gives a similar grounded feeling without the smoke. [Terrain](/range/terrain) is flint and pepper over patchouli and oud, on vetiver, cedar and benzoin. For sandalwood, the chandan of the pooja thali, Grand Lobby and [Shoreline](/range/shoreline) both carry it in the base. Our [Diwali guide to the pooja room](/journal/diwali-scents-for-the-pooja-room-and-living-room) goes further, though you will know better than we do what belongs in your own mandir. How the three compare is in [diffuser vs candle vs agarbatti](/journal/diffuser-vs-candle-vs-agarbatti).",
+    "Keep the agarbatti or dhoop at the pooja corner, for the ritual itself. Elsewhere, a warm, woody oil gives a similar grounded feeling without the smoke. [Terrain](/range/terrain) is flint and pepper over patchouli and oud, on vetiver, cedar and benzoin. For sandalwood, the chandan of the pooja thali, Grand Lobby and [Shoreline](/range/shoreline) both carry it in the base. The flowers, the resins and the rest are in [how to make your house smell like a temple](/journal/how-to-make-your-house-smell-like-a-temple).",
     "![A bottle of Terrain fragrance oil on a stone slab with pieces of resin and dried leaves](/images/oils/terrain-v2.webp)",
     "## How do you make your home smell like a spa?",
     "A spa smells clean and calm, and little else. Fold the towels, clear the surfaces, lower the lights in the evening, and choose a clean scent rather than a sweet one. [Blanc Ritual](/range/blanc-ritual), citrus and tea over cardamom, settling into musk, is our clean, meditative oil, but it is sold out at the moment. [Solitude](/range/solitude) is the alternative: bergamot and currant leaf over pink pepper, on vetiver and cedar, sharp and completely at ease. Run it low in the bedroom for an hour as you wind down; the Loom, with its warm glow and knob, suits that well.",
@@ -52,6 +52,7 @@ export const post: JournalPost = {
   ],
   cover: "/images/diffusers/fabric-a974/loom-v2-04.webp",
   publishedAt: "2026-11-16",
+  updatedAt: "2026-12-10",
   readMinutes: 6,
   keywords: [
     "how to make home smell good",

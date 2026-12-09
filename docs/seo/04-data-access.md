@@ -38,6 +38,11 @@ permissions → Add user** → paste the service account email → permission
 email → role **Viewer** → untick "Notify by email" → **Add**.
 Note the **Property ID** shown in **Admin → Property details** (digits only).
 
+> **"Failed to add user: email not found"** is a Google bug that hits new
+> service accounts (reported since April 2026; we got it on 10 Dec 2026). Try
+> again later. Don't make the account a verified owner to get round it: that
+> gives far more than read access.
+
 ## Part C — Put the files in place (Mac)
 
 Run in Terminal, replacing the paths and values:

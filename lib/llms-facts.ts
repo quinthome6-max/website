@@ -101,6 +101,7 @@ const QUESTIONS: [string, string][] = [
   ["How do I choose an aroma diffuser for a home in India?", "best-aroma-diffuser-for-home-india"],
   ["What size of diffuser does a large room need?", "diffuser-for-large-room"],
   ["Which diffuser suits a bedroom?", "diffuser-for-bedroom"],
+  ["What is the best diffuser for a bathroom?", "best-diffuser-for-bathroom"],
   ["Reed diffuser or waterless diffuser?", "waterless-diffuser-vs-reed-diffuser"],
   ["Agarbatti, candle or diffuser?", "diffuser-vs-candle-vs-agarbatti"],
   ["Fragrance oil or essential oil in a diffuser?", "fragrance-oil-vs-essential-oil"],
@@ -110,10 +111,12 @@ const QUESTIONS: [string, string][] = [
   ["Are waterless diffusers safe around pets and babies?", "are-diffusers-safe-for-pets-and-babies"],
   ["How do I make my home smell good?", "how-to-make-your-home-smell-good"],
   ["How do I make my home smell like a luxury hotel?", "how-to-make-your-home-smell-like-a-luxury-hotel"],
+  ["How do I make my house smell like a temple?", "how-to-make-your-house-smell-like-a-temple"],
   ["What is the smell of the first rain, and can I have it at home?", "first-rain-smell-at-home"],
   ["How do I scent an office?", "diffuser-for-office"],
   ["What makes a good corporate gift?", "corporate-gifts-india"],
   ["What makes a good housewarming or wedding gift?", "housewarming-and-wedding-gifts-india"],
+  ["What is a good anniversary gift for a couple?", "anniversary-gifts-for-couples"],
 ];
 
 export function questionsMarkdown(): string {

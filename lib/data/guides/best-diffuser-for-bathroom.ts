@@ -1,0 +1,63 @@
+import type { JournalPost } from "../../types";
+
+// Search Console, 10 Nov – 7 Dec 2026: bathroom searches had 26 impressions at
+// position 11 on the general buying guide. Placement advice is ordinary
+// electrical sense; the Pebble's mains rating is being confirmed, so none is given.
+export const post: JournalPost = {
+  slug: "best-diffuser-for-bathroom",
+  title: "The best diffuser for a bathroom, and where to put it",
+  seoTitle: "Best Diffuser for Bathrooms: Size, Placement & Scent",
+  seoDescription:
+    "The best diffuser for a bathroom is small, waterless and runs on its own timer. What to look for, where to plug it in, which scents suit, and what it costs.",
+  eyebrow: "Buying Guide",
+  excerpt:
+    "A bathroom is small, damp and used in short visits, so it needs a different diffuser from the living room. What to look for, where to put it, and which scents work.",
+  body: [
+    "The best diffuser for a bathroom is a small waterless one that plugs into the wall and runs on its own timer. It adds no moisture to a room that already has plenty, takes up no space by the basin, and needs no attention between refills. Ours is the Pebble, made for spaces of 50–80 sq ft.",
+    "[[shop: pebble, first-rain, shoreline | The Pebble, and two oils that suit a bathroom]]",
+    "## Which kind of diffuser works in a bathroom?",
+    "| | In a bathroom | Worth knowing |\n| --- | --- | --- |\n| Plug-in waterless | Dry mist, no tank, runs on a timer | Needs a dry socket |\n| Reed | No power at all | Can't be turned down, and spills if knocked |\n| Ultrasonic | Adds water mist to a damp room | The tank needs emptying and wiping |\n| Scented candle | Lovely for a long bath | Only while you are there with it |\n| Spray | Instant | Gone in minutes |",
+    "If the only socket is beside the shower, buy a reed diffuser instead. We don't make one, but it is the right answer for that bathroom. The two are compared in [waterless diffuser vs reed diffuser](/journal/waterless-diffuser-vs-reed-diffuser).",
+    "## What size do you need?",
+    "Small. Most bathrooms in Indian flats are well under 80 sq ft, and a diffuser built for a living room will overwhelm one even at its lowest setting. [The Pebble](/range/pebble) covers 50–80 sq ft, the manufacturer's figure, and stands about 16 cm tall on the socket.",
+    "For a large bathroom with a dressing area, look at [the Ember](/range/ember) on a dry shelf well away from the water, set low. It covers up to 540 sq ft.",
+    "## Where should you put it?",
+    "Treat it like any other electrical appliance in a bathroom.",
+    "**Choose a dry socket.** Outside the shower area, and out of reach of splashes from the basin or a health faucet. The socket by the mirror or the door is usually best. Plug it in and unplug it with dry hands, and switch it off before you wash the room down.",
+    "**Keep it away from the exhaust fan.** The fan will pull the scent out before anyone notices it. The opposite wall is ideal.",
+    "**Keep the bottle upright.** The Pebble's plug rotates, so it can sit upright whichever way your socket faces.",
+    "![The Pebble plug-in diffuser on a wall socket in soft morning light](/images/diffusers/plug-in-a815/04.webp)",
+    "## Can a diffuser get rid of a bathroom smell?",
+    "No, and be wary of any that says so. A diffuser adds a scent; it doesn't take a smell away. Deal with the cause first: run the exhaust during and after every shower, dry the floor, wash the towels and bath mat often, and pour water down a floor drain that is rarely used, since a dry trap lets smells back up. After that, a light scent does the rest.",
+    "## Which scent suits a bathroom?",
+    "Fresh and clean, and lighter than you would choose for the living room. [First Rain](/range/first-rain) is pear and grapefruit over lotus and jasmine, the air after a downpour. [Shoreline](/range/shoreline) opens on lemon and sea water, with sandalwood beneath. [Solitude](/range/solitude) is bergamot and green leaves over cedar, and suits a darker, more tailored room.",
+    "For a guest bathroom, use the same oil as your living room. The house then feels of a piece, as it does in [a good hotel](/journal/how-to-make-your-home-smell-like-a-luxury-hotel).",
+    "[[shop: first-rain, shoreline, solitude | Fresh, coastal, green]]",
+    "## What does it cost, and how often do you refill it?",
+    "The Pebble is ₹3,999 and is sold without an oil, so add a bottle: with a ₹899 oil, the total is ₹4,898, plus ₹99 shipping on orders below ₹5,000. Its own bottle holds 15 ml, so one 50 ml oil fills it about three times.",
+    "There is no app. It runs for 8 hours and rests for 16, every day, starting from the moment you switch it on, so switch it on at the hour you want the scent to begin. After 16 days it turns itself off as a safety feature; press the button to start again.",
+    "Scenting the washrooms in an office, restaurant or hotel? Tell us how many on the [business page](/businesses).",
+    "## Questions",
+    "**What is the best diffuser for a small bathroom?**",
+    "A plug-in waterless diffuser rated for a small room. The Pebble covers 50–80 sq ft, has no water tank and runs on its own daily timer.",
+    "**Is it safe to use a diffuser in a bathroom?**",
+    "Yes, in a dry socket away from the shower and basin, handled with dry hands. The Pebble has no flame, heat or water, and the oils are composed to IFRA standards.",
+    "**Is a reed diffuser or an electric diffuser better for a bathroom?**",
+    "Electric, if you have a dry socket, because it runs on a timer and the scent stays even. Reed, if you don't.",
+    "**Does a diffuser make a bathroom damp?**",
+    "An ultrasonic one adds water to the air. A waterless one doesn't: only fragrance oil goes in, and it comes out as a dry mist.",
+    "**Can I leave it on all day?**",
+    "You don't need to. The Pebble runs for 8 hours in every 24 on its own.",
+  ],
+  cover: "/images/journal/bathroom-cover.webp",
+  publishedAt: "2026-12-10",
+  readMinutes: 5,
+  keywords: [
+    "best diffuser for bathroom",
+    "diffuser for bathroom",
+    "electric diffuser for bathroom",
+    "waterless diffuser for bathroom",
+    "plug in diffuser for bathroom",
+    "bathroom fragrance diffuser",
+  ],
+};

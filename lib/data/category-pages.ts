@@ -40,9 +40,9 @@ export const categoryPages: CategoryPage[] = [
     slug: "waterless-diffusers",
     kind: "diffuser",
     label: "Waterless Diffusers",
-    title: "Waterless Aroma Diffusers for Home & Office",
+    title: "Waterless Aroma Diffusers India, from ₹3,999",
     description:
-      "Waterless aroma diffusers that run on pure fragrance oil, never water. Six models from ₹3,999, from car-sized to 1,075 sq ft rooms. App control on three.",
+      "Six waterless diffusers for homes, offices and cars, for rooms up to 1,075 sq ft. Fragrance oil only: no water, no heat. First oil free with four of them.",
     h1: "Waterless aroma diffusers",
     h1Accent: "for every room, and the car.",
     intro:
@@ -71,6 +71,12 @@ export const categoryPages: CategoryPage[] = [
             ["Car, or a basin and small shelf", "The Drift", "Sits in a cup holder and starts and stops with the engine"],
           ],
         },
+      },
+      {
+        h2: "Waterless or ultrasonic?",
+        paras: [
+          "Choose waterless if you want the room to smell clearly of a fragrance, on a schedule, with nothing turning damp in the monsoon. Choose ultrasonic if you want a hint of scent and some moisture in a dry room, at a lower price. An ultrasonic diffuser uses a few drops of oil in a tank of water that needs emptying and wiping; a waterless one uses the oil itself, about 50 ml every 45–60 days, and has no tank.",
+        ],
       },
       {
         h2: "What comes in the box",
@@ -109,7 +115,9 @@ export const categoryPages: CategoryPage[] = [
       { href: "/journal/car-diffuser-vs-car-perfume", label: "Car diffuser vs car perfume" },
       { href: "/journal/diffuser-for-bedroom", label: "Diffuser for the bedroom" },
       { href: "/journal/are-diffusers-safe-for-pets-and-babies", label: "Safe with pets and babies?" },
-      { href: "/journal/what-is-a-waterless-diffuser", label: "Why we don't use water" },
+      { href: "/journal/what-is-a-waterless-diffuser", label: "Waterless vs ultrasonic" },
+      { href: "/journal/best-diffuser-for-bathroom", label: "Diffuser for the bathroom" },
+      { href: "/gifting", label: "Gift guide" },
       { href: "/range/fragrance-oils", label: "The fragrance oils" },
       { href: "/find-your-scent", label: "Find your scent" },
       { href: "/faq", label: "All questions" },
@@ -215,6 +223,13 @@ export const categoryPages: CategoryPage[] = [
           "Trim the wick to 5 mm before each burn. For indoor use only. Keep away from children, pets and direct sunlight, and never leave a burning candle unattended.",
         ],
       },
+      {
+        h2: "How to burn a soy candle evenly",
+        paras: [
+          "The first burn matters most. Let the candle burn until the melted wax reaches the glass all the way round before you put it out. If you stop early, the next burn tends to follow the same narrow circle, and the wick sinks into a tunnel with good wax left around it.",
+          "After that, keep it out of draughts, from the fan and the AC above all, since a moving flame melts one side faster than the other. Put the lid back once the wax has set, to keep dust out.",
+        ],
+      },
     ],
     faq: [
       {
@@ -229,11 +244,20 @@ export const categoryPages: CategoryPage[] = [
         q: "How big are they?",
         a: "Each candle holds 300 ml.",
       },
+      {
+        q: "Why is my candle burning down the middle?",
+        a: "It was probably put out too early the first time. Let the melted wax reach the glass all round on the first burn, and keep the candle away from the fan and the AC.",
+      },
+      {
+        q: "Are they a good gift?",
+        a: "Yes. Each comes in its own sleeve at ₹1,699, and suits a home you don't know well. The gift guide has more ideas by budget.",
+      },
     ],
     related: [
       { href: "/range/waterless-diffusers", label: "The diffusers" },
       { href: "/range/fragrance-oils", label: "The fragrance oils" },
-      { href: "/journal/diwali-gifting-guide", label: "Diwali gifting guide" },
+      { href: "/gifting", label: "Gift guide" },
+      { href: "/journal/anniversary-gifts-for-couples", label: "Anniversary gifts" },
       { href: "/journal/best-aroma-diffuser-for-home-india", label: "How to choose a diffuser" },
       { href: "/journal/diffuser-vs-candle-vs-agarbatti", label: "Diffuser vs candle vs agarbatti" },
       { href: "/journal/corporate-gifts-india", label: "Corporate gifts" },

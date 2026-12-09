@@ -23,7 +23,7 @@ comes from Shopify and may differ (e.g. during a sale).
 | 3 | The Ember | [/range/ember](https://www.quinthome.in/range/ember) | ₹8,799 (list ₹10,999) | A-T370 | ✅ | ✅ | ⬜ | ✅ | ✅ |
 | 4 | The Pillar | [/range/pillar](https://www.quinthome.in/range/pillar) | ₹11,999 (list ₹14,999) | A-T302 | ✅ | ✅ | ⬜ | ✅ | ✅ |
 | 5 | The Pebble | [/range/pebble](https://www.quinthome.in/range/pebble) | ₹3,999 | A815 | ✅ | ✅ | ⬜ | ✅ | ✅ copy fixed 17 Oct (waterless) |
-| 6 | The Drift | [/range/drift](https://www.quinthome.in/range/drift) | ₹3,999 | M22 | ✅ | ✅ | ⬜ | ✅ | ✅ (no app, no free oil; FAQ/gifting fixed 17 Oct) |
+| 6 | The Drift | [/range/drift](https://www.quinthome.in/range/drift) | ₹3,999 | M22 | ✅ | ✅ | ⬜ | ✅ | ✅ (no app, no free oil; FAQ/gifting fixed 17 Oct; search title and description 10 Dec) |
 
 ## Fragrance oils, 50 ml (8)
 

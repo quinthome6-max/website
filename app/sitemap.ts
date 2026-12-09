@@ -39,7 +39,9 @@ const UPDATED = {
   home: "2026-11-13",
   range: "2026-11-16",
   categories: "2026-11-16",
-  gifting: "2026-11-16",
+  waterlessDiffusers: "2026-12-10",
+  scentedCandles: "2026-12-10",
+  gifting: "2026-12-10",
   findYourScent: "2026-10-24",
   about: "2026-10-24",
   businesses: "2026-10-24",
@@ -53,7 +55,9 @@ const UPDATED = {
 
 /** Product pages changed on their own since UPDATED.products, by slug. */
 const PRODUCT_UPDATED: Record<string, string> = {
-  ember: "2026-11-27", // guide slides in the gallery
+  ember: "2026-12-08", // the two films
+  monolith: "2026-12-08", // opens on matte black
+  drift: "2026-12-10", // title and description
 };
 
 /** Written as a plain date: a Date would print as the evening before, in UTC. */
@@ -70,9 +74,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: SITE, lastModified: day(UPDATED.home), changeFrequency: "weekly", priority: 1.0 },
     { url: `${SITE}/range`, lastModified: day(UPDATED.range), changeFrequency: "weekly", priority: 0.9 },
     // Category landing pages (plan T9).
-    { url: `${SITE}/range/waterless-diffusers`, lastModified: day(UPDATED.categories), changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE}/range/waterless-diffusers`, lastModified: day(UPDATED.waterlessDiffusers), changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE}/range/fragrance-oils`, lastModified: day(UPDATED.categories), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE}/range/scented-candles`, lastModified: day(UPDATED.categories), changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE}/range/scented-candles`, lastModified: day(UPDATED.scentedCandles), changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE}/range/hotel-fragrance-oils`, lastModified: day(UPDATED.categories), changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE}/gifting`, lastModified: day(UPDATED.gifting), changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE}/find-your-scent`, lastModified: day(UPDATED.findYourScent), changeFrequency: "monthly", priority: 0.7 },
