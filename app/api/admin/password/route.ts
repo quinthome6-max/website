@@ -6,12 +6,18 @@ import {
   PASSWORD_PRINCIPAL,
   RETURN_COOKIE,
   adminPasswordConfigured,
+  guestPrincipal,
+  isGuestPrincipal,
   issueSession,
   marketingPasswordConfigured,
   marketingPasswordMatches,
   passwordMatches,
   returnPath,
 } from "@/lib/admin/session";
+import { guestAccess, matchGuestPassphrase } from "@/lib/admin/guest";
+
+/** Whether a guest passphrase made in the admin is on. Off if Redis can't say. */
+const guestOn = () => guestAccess().then((g) => g.on).catch(() => false);
 
 export const dynamic = "force-dynamic";
 
@@ -80,7 +86,9 @@ export async function POST(request: NextRequest) {
   const back = (reason: string) =>
     NextResponse.redirect(new URL(`/admin/login?error=${reason}`, request.url), 303);
 
-  if (!adminPasswordConfigured() && !marketingPasswordConfigured()) return back("denied");
+  if (!adminPasswordConfigured() && !marketingPasswordConfigured() && !(await guestOn())) {
+    return back("denied");
+  }
 
   if (looksAutomated(request)) return back("denied");
 
@@ -96,19 +104,21 @@ export async function POST(request: NextRequest) {
   const form = await request.formData();
   if (String(form.get("company") ?? "").length > 0) return back("denied");
 
-  // Each form opens only its own door: the guest form checks the marketing
-  // passphrase alone, the main form the admin passphrase alone.
+  // Each form opens only its own door: the guest form checks the guest
+  // passphrases alone (Vercel's MARKETING_PASSWORD, or the one made in the
+  // admin), the main form the admin passphrase alone.
   const candidate = String(form.get("password") ?? "");
   const guest = form.get("as") === "guest";
-  const principal = !candidate
-    ? null
-    : guest
-      ? marketingPasswordMatches(candidate)
-        ? MARKETING_PRINCIPAL
-        : null
-      : passwordMatches(candidate)
-        ? PASSWORD_PRINCIPAL
-        : null;
+  let principal: string | null = null;
+  if (candidate && guest) {
+    if (marketingPasswordMatches(candidate)) principal = MARKETING_PRINCIPAL;
+    else {
+      const gen = await matchGuestPassphrase(candidate).catch(() => null);
+      if (gen !== null) principal = guestPrincipal(gen);
+    }
+  } else if (candidate && passwordMatches(candidate)) {
+    principal = PASSWORD_PRINCIPAL;
+  }
   if (!principal) return back("denied");
 
   // Correct passphrase: clear the count so a valid user is not locked out by
@@ -118,8 +128,9 @@ export async function POST(request: NextRequest) {
   const session = issueSession(principal, now + ADMIN_SESSION_MAX_AGE * 1000);
   if (!session) return back("config");
 
-  const returnTo = principal === MARKETING_PRINCIPAL ? null : returnPath(request.cookies.get(RETURN_COOKIE)?.value);
-  const home = returnTo ?? (principal === MARKETING_PRINCIPAL ? "/admin/abandoned" : "/admin");
+  const isGuest = isGuestPrincipal(principal);
+  const returnTo = isGuest ? null : returnPath(request.cookies.get(RETURN_COOKIE)?.value);
+  const home = returnTo ?? (isGuest ? "/admin/abandoned" : "/admin");
   const res = NextResponse.redirect(new URL(home, request.url), 303);
   res.cookies.set(ADMIN_COOKIE, session, {
     httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: ADMIN_SESSION_MAX_AGE,

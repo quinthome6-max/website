@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { followUpMessage } from "@/lib/abandoned/follow-up";
 import { currentViewer } from "@/lib/admin/session";
+import { guestAccess, type GuestAccess } from "@/lib/admin/guest";
+import { GuestAccessPanel } from "@/components/admin/guest-access";
 import {
   abandonedStoreConfigured,
   listCheckouts,
@@ -112,6 +114,15 @@ const DONE: Record<string, string> = {
   invalid: "That request wasn't understood.",
 };
 
+const GUEST_SINCE = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Asia/Kolkata",
+});
+
 /* -------------------------------------------------------------------------- */
 /* Page                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -123,6 +134,9 @@ export default async function AbandonedPage({
 }) {
   const q = await searchParams;
   const staff = (await currentViewer())?.role === "staff";
+  // Staff can share this page with a teammate (and only this page).
+  const guest: GuestAccess | null =
+    staff && abandonedStoreConfigured ? await guestAccess().catch(() => null) : null;
   const view: View = (VIEWS.find((v) => v.key === q.view)?.key ?? "todo") as View;
   const range: Range = (RANGES.find((r) => r.key === q.range)?.key ?? "30") as Range;
   const now = requestTime();
@@ -201,6 +215,13 @@ export default async function AbandonedPage({
           ))}
         </nav>
       </div>
+
+      {guest && (
+        <GuestAccessPanel
+          on={guest.on}
+          since={guest.createdAt ? GUEST_SINCE.format(new Date(guest.createdAt)) : null}
+        />
+      )}
 
       {q.done && DONE[q.done] && (
         <p role="status" className="mt-6 rounded-md border border-[color:var(--color-rule)] bg-[color:var(--color-stardust-soft)] px-4 py-3 text-[0.82rem]">

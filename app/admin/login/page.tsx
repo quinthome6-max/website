@@ -5,6 +5,7 @@ import {
   marketingPasswordConfigured,
 } from "@/lib/admin/session";
 import { oauthConfigured } from "@/lib/shopify/oauth";
+import { guestAccess } from "@/lib/admin/guest";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,9 @@ export default async function AdminLogin({
   const viewer = await currentViewer();
   if (viewer) redirect(viewer.role === "marketing" ? "/admin/abandoned" : "/admin");
   const { error } = await searchParams;
+  // Vercel's MARKETING_PASSWORD, or a guest passphrase made in the admin.
+  const guestOpen =
+    marketingPasswordConfigured() || (await guestAccess().then((g) => g.on).catch(() => false));
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-[26rem] flex-col justify-center px-6">
@@ -62,8 +66,9 @@ export default async function AdminLogin({
       )}
 
       {/* Guest login, for the performance-marketing team: its own passphrase
-          (MARKETING_PASSWORD), and it opens abandoned checkouts only. */}
-      {marketingPasswordConfigured() && (
+          (MARKETING_PASSWORD, or one made on the abandoned-checkouts page),
+          and it opens abandoned checkouts only. */}
+      {guestOpen && (
         <>
           <Divider label="Guest" />
           <PassphraseForm

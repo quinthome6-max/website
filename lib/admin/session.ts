@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiSecret, normalizeShop, shopDomain } from "@/lib/shopify/oauth";
+import { guestGenerationCurrent } from "@/lib/admin/guest";
 
 /**
  * Staff session for /admin.
@@ -25,6 +26,22 @@ export const PASSWORD_PRINCIPAL = "passphrase";
 /** Marks a sign-in with the marketing passphrase: abandoned checkouts only,
  *  nothing else in /admin. Likewise not a valid shop domain. */
 export const MARKETING_PRINCIPAL = "marketing";
+
+/**
+ * A sign-in with a guest passphrase made in the admin (lib/admin/guest.ts):
+ * the same access as MARKETING_PRINCIPAL, plus the passphrase's generation,
+ * so making a new one or turning guests off signs these sessions out.
+ */
+const GUEST_PRINCIPAL = /^marketing:(\d{1,9})$/;
+
+export function guestPrincipal(gen: number): string {
+  return `${MARKETING_PRINCIPAL}:${gen}`;
+}
+
+/** Either kind of guest sign-in: the Vercel passphrase or an admin-made one. */
+export function isGuestPrincipal(principal: string): boolean {
+  return principal === MARKETING_PRINCIPAL || GUEST_PRINCIPAL.test(principal);
+}
 
 /**
  * Where to go after signing in, when somebody was sent to sign in from the
@@ -95,7 +112,7 @@ export function verifySession(value: string | undefined, nowMs: number): string 
   // A token minted for a different store must not open this one. The
   // passphrase principal is not a shop, so it is allowed through explicitly
   // rather than by loosening the comparison.
-  if (shop === PASSWORD_PRINCIPAL || shop === MARKETING_PRINCIPAL) return shop;
+  if (shop === PASSWORD_PRINCIPAL || isGuestPrincipal(shop)) return shop;
   return shop && shop === normalizeShop(shopDomain()) ? shop : null;
 }
 
@@ -118,7 +135,15 @@ export async function currentViewer(): Promise<{ principal: string; role: AdminR
   const jar = await cookies();
   const principal = verifySession(jar.get(ADMIN_COOKIE)?.value, Date.now());
   if (!principal) return null;
-  return { principal, role: principal === MARKETING_PRINCIPAL ? "marketing" : "staff" };
+  if (principal === MARKETING_PRINCIPAL) return { principal, role: "marketing" };
+  const guest = GUEST_PRINCIPAL.exec(principal);
+  if (guest) {
+    // Good only while its passphrase is the current one. If that can't be
+    // checked, the guest is treated as signed out rather than let in.
+    const current = await guestGenerationCurrent(Number(guest[1])).catch(() => false);
+    return current ? { principal, role: "marketing" } : null;
+  }
+  return { principal, role: "staff" };
 }
 
 /** For staff-only pages: sends a marketing sign-in to the one page it may use. */
