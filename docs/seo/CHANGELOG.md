@@ -32,6 +32,10 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 - **Code:** journal articles can now hold a table (a markdown table in one block). Sitemap dates updated. 3 questions added to llms-facts.
 - **Why:** Search Console, 10 Nov to 7 Dec (entry below): these pages sit at positions 7 to 12 with few clicks, and the temple and bathroom searches had no page of their own.
 - **Not done:** links from other sites (set aside by the user). `returnFees` in the product markup: /shipping doesn't say who pays the courier on an exchange. The Pebble's voltage: the bathroom article leaves it out, because the spec on the site (AC 120V, 60Hz) doesn't match Indian mains and is still to be confirmed.
+- **Where:** b04a0b7. Vercel's build of it failed and the retry, 18d4a87, went live with the same code.
+- **Google:** indexing requested in Search Console for 13 pages: the six missing ones, the three new articles, how-to-use-a-waterless-diffuser, best-fragrance-oils-for-diffuser-india, best-aroma-diffuser-for-home-india and /range/waterless-diffusers. Within the hour URL inspection said "URL is on Google" for all six missing pages and all three new articles.
+- **Bing:** IndexNow accepted 16 URLs.
+- **Robot access:** fourth try, same "email not found" error.
 - **Check:** compare the 28 days to 10 January with 107 clicks and 4,230 impressions. Watch the temple article replace the luxury-hotel one for "how to make your house smell like temple".
 
 ## 2026-12-10 — Growth plan to 10 March 2027
