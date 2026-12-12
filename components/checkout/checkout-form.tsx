@@ -241,17 +241,38 @@ export function CheckoutForm({
 
   // Saves the details typed so far as an unfinished checkout (see
   // app/actions/checkout-progress.ts), so a customer who leaves before paying
-  // can still be followed up. Runs when a field loses focus, only once there
-  // is an email or phone, only when something changed, and in the background:
-  // it never waits on, or reports anything to, the customer.
+  // can still be followed up. Runs when a field loses focus or typing pauses,
+  // only once there is an email or phone, only when something changed, and in
+  // the background: it never waits on, or reports anything to, the customer.
+  // A save still waiting when the customer leaves (switches app, locks the
+  // phone, closes the tab, goes back to the bag) is sent at once, not dropped:
+  // someone who types their number and walks away is the one worth a message.
   const lastSaved = useRef("");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
+  const pendingSave = useRef<(() => void) | null>(null);
+  const cancelSave = () => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = null;
+    pendingSave.current = null;
+  };
+  useEffect(() => {
+    const flush = () => pendingSave.current?.();
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
   }, []);
-  const saveProgress = (form: HTMLFormElement) => {
+  const saveProgress = (form: HTMLFormElement, delay = 600) => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
+    const save = () => {
+      saveTimer.current = null;
+      pendingSave.current = null;
       const get = (name: string) =>
         (form.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? "";
       const fields = {
@@ -284,7 +305,9 @@ export function CheckoutForm({
       saveCheckoutProgress(fields).catch(() => {
         lastSaved.current = ""; // try again on the next change
       });
-    }, 600);
+    };
+    pendingSave.current = save;
+    saveTimer.current = setTimeout(save, delay);
   };
 
   const subtotal = cart?.subtotal ?? 0;
@@ -471,9 +494,13 @@ export function CheckoutForm({
           if (!isTextField(e.relatedTarget)) setTyping(false);
           saveProgress(e.currentTarget);
         }}
+        // Typing, or the browser filling the form in, without leaving the field.
+        onInput={(e) => {
+          if (isTextField(e.target)) saveProgress(e.currentTarget, 2000);
+        }}
         // Pay records everything itself; a save racing it would only duplicate.
         onSubmit={(e) => {
-          if (saveTimer.current) clearTimeout(saveTimer.current);
+          cancelSave();
           rememberOnSubmit(e.currentTarget);
           // Which Clarity recording this order belongs to (see clarity-ref).
           const clarity = e.currentTarget.elements.namedItem("clarity");
