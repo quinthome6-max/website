@@ -7,6 +7,8 @@ import {
   type Subscriber,
 } from "@/lib/newsletter/store";
 import { btn, Box, Figure, Notice, PageHeader } from "@/components/admin/ui";
+import { listRestockRequests, restockAvailable, type RestockRequest } from "@/lib/restock/store";
+import { SITE } from "@/lib/seo";
 import { IconDownload } from "@/components/admin/icons";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +17,7 @@ const NOTICES: Record<string, string> = {
   unsubscribe: "Unsubscribed. They stay on the list, marked, and are left out of the export.",
   resubscribe: "Subscribed again.",
   delete: "Removed from the list.",
+  "restock-cleared": "Cleared from the back-in-stock list.",
   invalid: "That action didn't make sense; nothing changed.",
   missing: "That address isn't on the list any more.",
   failed: "That didn't go through. Try again in a moment.",
@@ -57,6 +60,15 @@ export default async function SubscribersPage({
     }
   }
 
+  let waiting: RestockRequest[] = [];
+  if (restockAvailable) {
+    try {
+      waiting = await listRestockRequests();
+    } catch (e) {
+      console.error("[restock] admin list failed", { error: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
   const active = subs?.filter((s) => s.status === "subscribed") ?? [];
   const thisWeek = subs ? joinedThisWeek(subs) : 0;
   const left = (subs?.length ?? 0) - active.length;
@@ -84,6 +96,8 @@ export default async function SubscribersPage({
         </Notice>
       )}
       {problem === "error" && <Notice title="The subscriber list didn't answer. Try reloading." tone="warn" />}
+
+      {waiting.length > 0 && <Waiting requests={waiting} />}
 
       {subs && (
         <>
@@ -143,5 +157,65 @@ function Row({ sub: s }: { sub: Subscriber }) {
         </button>
       </form>
     </li>
+  );
+}
+
+/**
+ * "Notify me when it's back" requests from sold-out product pages, grouped by
+ * item. Nothing is sent automatically: once an item is restocked, message the
+ * people under it (the links open WhatsApp or email with the words typed in),
+ * then clear the group.
+ */
+function Waiting({ requests }: { requests: RestockRequest[] }) {
+  const groups = new Map<string, RestockRequest[]>();
+  for (const r of requests) {
+    const key = `${r.slug}|${r.variant}`;
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
+  return (
+    <Box title={`Waiting for a restock (${requests.length})`} padded={false}>
+      <p className="border-b border-[color:var(--color-rule)] px-5 py-3 text-[0.8rem] leading-[1.6] text-[color:var(--color-charcoal-soft)]">
+        People who asked to hear when a sold-out item is back. When it is, message them with the links below, then
+        clear the list for that item.
+      </p>
+      {[...groups.values()].map((rows) => {
+        const first = rows[0];
+        const name = first.variant ? `${first.product} (${first.variant})` : first.product;
+        const words = `Hi, this is Quint Home. ${name} is back in stock: ${SITE}/range/${first.slug}`;
+        return (
+          <div key={`${first.slug}|${first.variant}`} className="border-b border-[color:var(--color-rule)] px-5 py-4 last:border-b-0">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <p className="text-[0.95rem] font-medium">
+                {name} <span className="font-normal text-[color:var(--color-charcoal-soft)]">· {rows.length} waiting</span>
+              </p>
+              <form action="/api/admin/restock" method="post">
+                <input type="hidden" name="ids" value={rows.map((r) => r.id).join(",")} />
+                <button className={btn.quiet}>Clear this list</button>
+              </form>
+            </div>
+            <ul className="mt-2 grid gap-1.5">
+              {rows.map((r) => {
+                const digits = r.contact.replace(/\D/g, "");
+                const to = digits.length === 10 ? `91${digits}` : digits;
+                const href =
+                  r.kind === "email"
+                    ? `mailto:${r.contact}?subject=${encodeURIComponent(`${name} is back`)}&body=${encodeURIComponent(words)}`
+                    : `https://wa.me/${to}?text=${encodeURIComponent(words)}`;
+                return (
+                  <li key={r.id} className="flex flex-wrap items-baseline gap-x-4 text-[0.85rem]">
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+                      {r.contact}
+                    </a>
+                    <span className="text-[0.75rem] text-[color:var(--color-charcoal-soft)]">
+                      {r.kind === "email" ? "Email" : "WhatsApp"} · {WHEN.format(new Date(r.createdAt))}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
+    </Box>
   );
 }

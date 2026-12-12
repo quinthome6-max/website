@@ -207,6 +207,38 @@ export function CheckoutForm({
     };
   }, [pin, shipWeight]);
 
+  // City and state from the PIN (app/api/pincode), filled in only where the
+  // customer has left them empty or we filled them from an earlier PIN, so
+  // nothing they typed is ever overwritten.
+  const filledFromPin = useRef<{ city: string; state: string } | null>(null);
+  useEffect(() => {
+    if (!/^[1-9]\d{5}$/.test(pin)) return;
+    const ac = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/pincode?pin=${pin}`, { signal: ac.signal });
+        const data = (await res.json()) as { status: string; city?: string; state?: string };
+        const form = formRef.current;
+        if (data.status !== "ok" || !form) return;
+        const set = (name: "city" | "state", value?: string) => {
+          const el = form.elements.namedItem(name) as HTMLInputElement | null;
+          if (!el || !value) return;
+          const ours = filledFromPin.current?.[name];
+          if (el.value.trim() === "" || (ours && el.value === ours)) el.value = value;
+        };
+        set("city", data.city);
+        set("state", data.state);
+        filledFromPin.current = { city: data.city ?? "", state: data.state ?? "" };
+      } catch {
+        /* the customer types them */
+      }
+    }, 300);
+    return () => {
+      ac.abort();
+      clearTimeout(t);
+    };
+  }, [pin]);
+
   // Saves the details typed so far as an unfinished checkout (see
   // app/actions/checkout-progress.ts), so a customer who leaves before paying
   // can still be followed up. Runs when a field loses focus, only once there
@@ -532,8 +564,6 @@ export function CheckoutForm({
                 autoComplete="shipping address-line2"
                 className="col-span-2"
               />
-              <Field name="city" label="City" required autoComplete="shipping address-level2" defaultValue={initial?.city ?? ""} />
-              <Field name="state" label="State" required autoComplete="shipping address-level1" defaultValue={initial?.state ?? ""} />
               <Field
                 name="zip"
                 label="PIN code"
@@ -548,6 +578,8 @@ export function CheckoutForm({
                   setPin(e.target.value.replace(/\D/g, "").slice(0, 6))
                 }
               />
+              <Field name="city" label="City" required autoComplete="shipping address-level2" defaultValue={initial?.city ?? ""} />
+              <Field name="state" label="State" required autoComplete="shipping address-level1" defaultValue={initial?.state ?? ""} />
               <label className="block">
                 <span className={labelClass}>Country</span>
                 <input
@@ -563,7 +595,8 @@ export function CheckoutForm({
             <p className="mt-10 text-[0.78rem] leading-[1.7] text-[color:var(--color-charcoal-soft)]">
               We ship within India only. Your details are used to fulfil this
               order, and are saved as you type so you can finish it later if
-              you are interrupted — see our{" "}
+              you are interrupted; if you don&rsquo;t, we email you one reminder
+              with a link back to your bag — see our{" "}
               <Link
                 href="/privacy"
                 className="underline-offset-4 hover:text-[color:var(--color-charcoal)] hover:underline"

@@ -18,6 +18,7 @@ import { DiffuserHero } from "@/components/product/diffuser-hero";
 import { DiffuserCompare } from "@/components/sections/diffuser-compare";
 import { OilHero } from "@/components/product/oil-hero";
 import {
+  commerceFor,
   getCommerceByName,
   getCommerceMap,
   sellableVariant,
@@ -154,14 +155,16 @@ export default async function ProductPage({
     return <OilProductPage oil={oil} />;
   }
 
-  // Companion scents – surface the two hotel-credential oils first.
-  const relatedOils = oils
-    .slice()
-    .sort((a, b) => (a.tier === "hotel-credential" ? -1 : 1))
-    .slice(0, 4);
-
   const commerce = await getCommerceByName(product.name);
   const commerceMap = await getCommerceMap();
+
+  // Companion scents – surface the two hotel-credential oils first, and leave
+  // out any that are sold out: the rail is there to sell, and a sold-out
+  // bottle at the end of it is a dead end (Blanc Ritual, Dec 2026).
+  const relatedOils = oils
+    .filter((o) => commerceFor(o.name, commerceMap)?.available !== false)
+    .sort((a, b) => (a.tier === "hotel-credential" ? -1 : 1))
+    .slice(0, 4);
 
   // Priced through the same lookup the buy box uses, so the markup can never
   // advertise a figure the page does not show — which Google treats as spam.

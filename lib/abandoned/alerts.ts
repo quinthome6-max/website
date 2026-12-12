@@ -1,5 +1,7 @@
 // Emails the team when someone leaves checkout, so they can be followed up
-// while the bag is still on their mind. Also the daily check on the Meta token.
+// while the bag is still on their mind; sends the customer their one reminder
+// (lib/abandoned/reminder.ts, which needs no ALERT_EMAILS). Also the daily
+// check on the Meta token.
 //
 // The sweep is run every 15 minutes by a GitHub Actions schedule
 // (.github/workflows/abandoned-alerts.yml) calling /api/cron/abandoned-alerts:
@@ -16,6 +18,7 @@
 import crypto from "node:crypto";
 import { abandonedStoreConfigured, listCheckouts, type AbandonedCheckout } from "@/lib/abandoned/store";
 import { restoreUrl, whatsAppUrl, followUpMessage } from "@/lib/abandoned/follow-up";
+import { remindCustomers } from "@/lib/abandoned/reminder";
 import { redisConfigured, redisPipeline } from "@/lib/redis";
 import { sendEmail } from "@/lib/email/resend";
 import { ORDER_EMAIL_FROM, RESEND_API_KEY } from "@/lib/email/config";
@@ -30,12 +33,17 @@ export const ALERT_TO = (process.env.ALERT_EMAILS ?? "")
   .map((s) => s.trim())
   .filter((s) => s && isPlausibleEmail(s));
 
-/** Why alerts can't go out, or null when they can. Names only, no values. */
-export function alertsBlocker(): string | null {
-  if (!ALERT_TO.length) return "ALERT_EMAILS is not set";
+/** Why nothing can be emailed at all (team alerts or customer reminders). */
+function sweepBlocker(): string | null {
   if (!RESEND_API_KEY) return "RESEND_API_KEY is not set";
   if (!redisConfigured || !abandonedStoreConfigured) return "Redis is not connected";
   return null;
+}
+
+/** Why team alerts can't go out, or null when they can. Names only, no values. */
+export function alertsBlocker(): string | null {
+  if (!ALERT_TO.length) return "ALERT_EMAILS is not set";
+  return sweepBlocker();
 }
 
 /** Quiet this long before it counts as left. */
@@ -50,34 +58,52 @@ export interface SweepReport {
   ran: boolean;
   reason?: string;
   alerted: number;
+  /** Customers sent their one checkout reminder (lib/abandoned/reminder.ts). */
+  reminded: number;
   metaToken: "ok" | "alerted" | "checked-today" | "not-connected" | "skipped" | "error";
 }
 
 export async function runAlertSweep(now = Date.now()): Promise<SweepReport> {
-  const blocker = alertsBlocker();
-  if (blocker) return { ran: false, reason: blocker, alerted: 0, metaToken: "skipped" };
+  const blocker = sweepBlocker();
+  if (blocker) return { ran: false, reason: blocker, alerted: 0, reminded: 0, metaToken: "skipped" };
 
   // At most one sweep every 4 minutes, however often the URL is called.
   const [lock] = await redisPipeline([["SET", "qh:alerts:sweep-lock", String(now), "NX", "EX", 240]]);
-  if (lock !== "OK") return { ran: false, reason: "ran in the last 4 minutes", alerted: 0, metaToken: "skipped" };
+  if (lock !== "OK") return { ran: false, reason: "ran in the last 4 minutes", alerted: 0, reminded: 0, metaToken: "skipped" };
 
-  let alerted = 0;
+  // listCheckouts also asks Shopify which PayU transactions became orders, so
+  // nobody who paid is alerted about or reminded.
+  let rows: AbandonedCheckout[] = [];
   try {
-    alerted = await alertAbandoned(now);
+    rows = await listCheckouts(100);
   } catch (e) {
-    console.error("[alerts] abandoned-checkout alert failed", { error: e instanceof Error ? e.message : String(e) });
+    console.error("[alerts] could not list checkouts", { error: e instanceof Error ? e.message : String(e) });
   }
-  const metaToken = await checkMetaToken(now);
-  return { ran: true, alerted, metaToken };
+
+  // Team alerts need ALERT_EMAILS; the customer's own reminder does not.
+  let alerted = 0;
+  if (ALERT_TO.length) {
+    try {
+      alerted = await alertAbandoned(rows, now);
+    } catch (e) {
+      console.error("[alerts] abandoned-checkout alert failed", { error: e instanceof Error ? e.message : String(e) });
+    }
+  }
+  let reminded = 0;
+  try {
+    reminded = await remindCustomers(rows, now);
+  } catch (e) {
+    console.error("[alerts] customer reminders failed", { error: e instanceof Error ? e.message : String(e) });
+  }
+  const metaToken = ALERT_TO.length ? await checkMetaToken(now) : "skipped";
+  return { ran: true, alerted, reminded, metaToken };
 }
 
 /* -------------------------------------------------------------------------- */
 /* Abandoned checkouts                                                        */
 /* -------------------------------------------------------------------------- */
 
-async function alertAbandoned(now: number): Promise<number> {
-  // listCheckouts also asks Shopify which PayU transactions became orders.
-  const rows = await listCheckouts(100);
+async function alertAbandoned(rows: AbandonedCheckout[], now: number): Promise<number> {
   const due = rows.filter((r) => {
     const idle = now - Date.parse(r.updatedAt);
     return !r.paidAs && !r.recovered && !r.contacted && Boolean(r.email || r.phone) && idle >= QUIET_MS && idle <= WINDOW_MS;

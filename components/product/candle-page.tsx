@@ -146,6 +146,7 @@ export async function CandleProductPage({ candle }: { candle: Candle }) {
                   listPriceINR={listPrice}
                   variantId={variant?.id}
                   available={variant ? variant.available : false}
+                  notify={{ slug: candle.slug }}
                 />
               </div>
 

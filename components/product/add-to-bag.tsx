@@ -4,6 +4,8 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { PriceTag } from "@/components/product/price-tag";
 import { TrustStrip } from "@/components/product/trust-strip";
+import { ArrivalEstimate } from "@/components/product/arrival-estimate";
+import { RestockForm } from "@/components/product/restock-form";
 import { useCart } from "@/components/cart/cart-provider";
 
 interface Props {
@@ -36,6 +38,11 @@ interface Props {
    * included-oil bar, the button) moves up into view.
    */
   priceLead?: ReactNode;
+  /**
+   * Sold out: who to tell when it's back. The product's slug, and the finish
+   * that is sold out where there is a choice (e.g. the gold Monolith).
+   */
+  notify?: { slug: string; variant?: string };
 }
 
 export function AddToBag({
@@ -54,6 +61,7 @@ export function AddToBag({
   perk,
   beforeButton,
   priceLead,
+  notify,
 }: Props) {
   const [mode, setMode] = useState<"one-time" | "subscribe">("one-time");
   const subscribePrice = Math.round(priceINR * 0.85);
@@ -94,6 +102,14 @@ export function AddToBag({
             listClassName="text-[0.95rem]"
           />
         </div>
+      )}
+
+      {/* Devices only: they are the items priced for it. PayU offers card EMI
+          on its payment page; nothing is promised beyond that. */}
+      {warranty && !soldOut && (
+        <p className="-mt-2 text-right text-[0.78rem] leading-[1.4] text-[color:var(--color-charcoal-soft)]">
+          EMI available on credit cards at checkout
+        </p>
       )}
 
       {perk && (
@@ -207,6 +223,8 @@ export function AddToBag({
           </span>
         )}
       </button>
+
+      {soldOut ? notify && <RestockForm slug={notify.slug} variant={notify.variant} /> : <ArrivalEstimate />}
 
       <TrustStrip priceINR={priceINR} warranty={warranty} />
     </div>

@@ -213,6 +213,7 @@ export function OilHero({
                 // Defaulting to "available" let a customer bag something that
                 // cannot be bought.
                 available={variant ? variant.available : false}
+                notify={{ slug: oil.slug }}
               />
             </div>
           </FadeUp>

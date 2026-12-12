@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "How Quint Home collects, uses, and protects your personal information – DPDP Act (India) compliant.",
 };
 
-const LAST_UPDATED = "5 June 2026";
+const LAST_UPDATED = "13 December 2026";
 
 const sections = [
   {
@@ -18,6 +18,7 @@ const sections = [
     label: "Information Provided by You",
     paragraphs: [
       "When you create an account, place an order, or sign up for our newsletter, we collect the information you voluntarily provide. This may include your name, email address, shipping and billing address, phone number, transaction-related information (such as purchases, refunds, and offers), and information you enter while using our website or services (such as saving items or placing an order).",
+      "If you start checkout and don’t finish, the details you typed are kept so you can complete the order later, and we email you one reminder with a link back to your bag; we send nothing more about that bag. If you ask to be told when a sold-out product is back, we keep the email address or mobile number you give for that one message, and delete it once it has been sent.",
       "The information you provide falls under the categories of “personal information” and “sensitive personal information” as defined under applicable Indian data protection law, including the Digital Personal Data Protection Act, 2023. We may use this information to facilitate and fulfil your orders, send important notices, provide information, and conduct marketing promotions. If we require additional personally identifiable information or contact details, we will ask for your consent.",
       "You have the option not to provide personally identifiable information or any other information we request. You can also withdraw your consent to our use of such information by contacting us in writing, but in that case we reserve the right to limit or deny further services or products.",
     ],

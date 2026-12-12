@@ -17,14 +17,39 @@ export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-T5Y716X7TM";
 
 type Gtag = (...args: unknown[]) => void;
 
+/**
+ * Commands asked for before the ga4-init script has defined window.gtag.
+ *
+ * A product page's view_item fires as the page hydrates, which is before that
+ * script runs. It used to be pushed onto dataLayer as a plain array, which
+ * gtag.js does not read as a command (it expects the `arguments` object its
+ * own stub pushes), and it would have come ahead of gtag('config') anyway. So
+ * GA4 never saw a product view (found 13 Dec 2026), while add_to_cart, which
+ * comes later, did. Held here instead, and sent through the real stub, after
+ * 'js' and 'config', as soon as it exists.
+ */
+const held: unknown[][] = [];
+let waiting: ReturnType<typeof setInterval> | null = null;
+
 function gtag(...args: unknown[]): void {
   if (!GA_ID || typeof window === "undefined") return;
-  const w = window as unknown as { dataLayer?: unknown[]; gtag?: Gtag };
-  // gtag.js reads the queue when it arrives, so an event sent before the
-  // script has loaded is not lost.
-  w.dataLayer = w.dataLayer || [];
-  if (w.gtag) w.gtag(...args);
-  else w.dataLayer.push(args);
+  const w = window as unknown as { gtag?: Gtag };
+  if (w.gtag) {
+    w.gtag(...args);
+    return;
+  }
+  held.push(args);
+  if (waiting) return;
+  let tries = 0;
+  waiting = setInterval(() => {
+    tries += 1;
+    if (w.gtag) for (const a of held.splice(0)) w.gtag(...a);
+    // Analytics blocked or never loading: stop asking after a minute.
+    if (w.gtag || tries >= 300) {
+      clearInterval(waiting!);
+      waiting = null;
+    }
+  }, 200);
 }
 
 export interface GaItem {

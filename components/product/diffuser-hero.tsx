@@ -117,7 +117,8 @@ export function DiffuserHero({
 
   // Bundle – add an extra oil to the order at a discount. Carry the note
   // summary so the picker reads as a fragrance, not just a name.
-  const oilOptions: PairOption[] = oils.map((o) => {
+  // Sold-out scents are left out: adding one to the bag would fail.
+  const oilOptions: PairOption[] = oils.filter((o) => sellableVariant(commerceMap?.[shopifyHandle(o.name)])?.available !== false).map((o) => {
     // Shopify is the source of truth for price. Quoting the catalogue figure
     // here while adding the Shopify variant to the bag is how the bundle came
     // to promise one total and charge another.
@@ -328,6 +329,7 @@ export function DiffuserHero({
                 attributes={complimentaryOil}
                 giftVariantId={giftVariantId}
                 warranty
+                notify={{ slug: product.slug, variant: colors && colors.length > 1 ? color?.name : undefined }}
                 // Finish on the price line – only when the model ships in more
                 // than one finish; otherwise the line reads "Price".
                 priceLead={

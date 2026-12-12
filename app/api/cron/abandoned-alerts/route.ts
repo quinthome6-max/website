@@ -11,7 +11,8 @@ export const maxDuration = 60;
  * .github/workflows/abandoned-alerts.yml.
  *
  * Open on purpose, so the schedule needs no secret: calling it can only send
- * the team an alert that was due anyway, each checkout is alerted once, and a
+ * the team an alert, or a customer the one reminder, that was due anyway; each
+ * checkout is alerted and reminded once, and a
  * Redis lock holds it to one real sweep every 4 minutes. It answers with
  * nothing more than whether it ran, because the GitHub log is public.
  */
