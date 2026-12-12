@@ -11,6 +11,8 @@ import { WHATSAPP_NUMBER, WHATSAPP_PREFILL } from "@/lib/contact";
  * On a product page on mobile it rides above the sticky buy bar instead of
  * covering its Add to bag button, and fades out while the bar steps aside for
  * the in-page buy box, whose full-width button it would otherwise sit on.
+ * On the checkout on a phone it is left out altogether: it sat on the form
+ * fields, and the checkout carries its own "Questions? WhatsApp us" link.
  */
 export function WhatsAppButton() {
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
@@ -25,7 +27,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Message Quint Home on WhatsApp"
-      className="group fixed bottom-5 right-5 z-40 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[color:var(--color-charcoal)] text-[color:var(--color-ivory)] shadow-[0_10px_30px_-8px_rgba(58,53,50,0.55)] transition-[background-color,transform,opacity] duration-500 ease-[var(--ease-quint)] hover:bg-[color:var(--color-clay-deep)] hover:-translate-y-0.5 md:bottom-8 md:right-8 md:h-[56px] md:w-[56px] max-lg:[body:has([data-mobile-buy-bar]:not([data-hidden]))_&]:bottom-[calc(68px+env(safe-area-inset-bottom)+14px)] max-lg:[body:has([data-mobile-buy-bar][data-hidden])_&]:pointer-events-none max-lg:[body:has([data-mobile-buy-bar][data-hidden])_&]:opacity-0"
+      className="group fixed bottom-5 right-5 z-40 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[color:var(--color-charcoal)] text-[color:var(--color-ivory)] shadow-[0_10px_30px_-8px_rgba(58,53,50,0.55)] transition-[background-color,transform,opacity] duration-500 ease-[var(--ease-quint)] hover:bg-[color:var(--color-clay-deep)] hover:-translate-y-0.5 md:bottom-8 md:right-8 md:h-[56px] md:w-[56px] max-lg:[body:has([data-mobile-buy-bar]:not([data-hidden]))_&]:bottom-[calc(68px+env(safe-area-inset-bottom)+14px)] max-lg:[body:has([data-mobile-buy-bar][data-hidden])_&]:pointer-events-none max-lg:[body:has([data-mobile-buy-bar][data-hidden])_&]:opacity-0 max-md:[body:has([data-checkout-bar])_&]:hidden"
     >
       {/* WhatsApp mark, inlined so it inherits currentColor and costs no request. */}
       <svg

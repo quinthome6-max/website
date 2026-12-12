@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
-import { formatINR } from "@/lib/utils";
+import { cn, formatINR } from "@/lib/utils";
 import { DiscountField } from "@/components/cart/discount-field";
 import { FadeUp } from "@/components/motion/fade-up";
 import { Monogram } from "@/components/brand/logo";
@@ -13,6 +13,8 @@ import { saveCheckoutProgress } from "@/app/actions/checkout-progress";
 import { claritySessionRef } from "@/lib/analytics/clarity-ref";
 import { rememberForReviewSurvey } from "@/lib/analytics/customer-reviews";
 import type { CheckoutPrefill } from "@/lib/checkout-prefill";
+import { giftDisplayTitle, lineIsGift } from "@/lib/cart-gift";
+import { WHATSAPP_NUMBER, WHATSAPP_PREFILL } from "@/lib/contact";
 
 const inputClass =
   "w-[100%] border-b border-[color:var(--color-rule)] bg-transparent py-2.5 text-[0.95rem] outline-none transition-colors placeholder:text-[color:var(--color-charcoal-soft)]/60 focus:border-[color:var(--color-charcoal)]";
@@ -108,6 +110,26 @@ export function CheckoutForm({
   const [welcome, setWelcome] = useState(Boolean(initial?.email || initial?.phone));
   const [remember, setRemember] = useState(true);
   const formRef = useRef<HTMLFormElement>(null);
+
+  // The mobile pay bar (below) steps aside while the order summary with the
+  // real Pay button is on screen, and while the customer is typing, when the
+  // keyboard needs the room.
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const [summaryVisible, setSummaryVisible] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const hasLines = (cart?.lines?.length ?? 0) > 0;
+  useEffect(() => {
+    const target = summaryRef.current;
+    if (!target) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setSummaryVisible(entry.isIntersecting),
+      { threshold: 0.15 }
+    );
+    io.observe(target);
+    return () => io.disconnect();
+  }, [hasLines]);
+  const isTextField = (el: EventTarget | null) =>
+    el instanceof HTMLInputElement && el.type !== "checkbox" && el.type !== "hidden";
 
   const forget = () => {
     try {
@@ -238,6 +260,10 @@ export function CheckoutForm({
   const goods = cart?.total ?? subtotal;
   const shipping = goods >= FREE_SHIPPING_FROM ? 0 : shippingFlat;
   const total = goods + shipping;
+  const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
+  const paid = lines.filter((l) => !lineIsGift(l));
+  const lead = paid[0] ?? lines[0];
+  const others = Math.max(0, paid.length - 1);
 
   if (lines.length === 0) {
     return (
@@ -305,6 +331,95 @@ export function CheckoutForm({
         </p>
       )}
 
+      {/* Phones only: what they are buying, the total and when it arrives, on
+          the first screen. Without it a phone showed nothing but empty fields
+          until the bottom of the form (Clarity, 10–12 Dec 2026: 22 visits to
+          checkout, none started typing). */}
+      <div className="mt-6 md:hidden">
+        <details className="group border border-[color:var(--color-rule)] bg-[color:var(--color-stardust-soft)]">
+          <summary className="flex cursor-pointer list-none items-center gap-4 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+            {lead?.image && (
+              // eslint-disable-next-line @next/next/no-img-element -- Shopify CDN thumb, as in the bag
+              <img
+                src={lead.image}
+                alt=""
+                className="h-14 w-11 shrink-0 object-cover"
+              />
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="block text-[0.58rem] uppercase tracking-[0.26em] text-[color:var(--color-charcoal-soft)]">
+                Your order · {itemCount} {itemCount === 1 ? "item" : "items"}
+              </span>
+              <span className="mt-1 block truncate text-[0.9rem] leading-snug">
+                {lead ? lead.productTitle : "Your bag"}
+                {others > 0 && (
+                  <span className="text-[color:var(--color-charcoal-soft)]"> + {others} more</span>
+                )}
+              </span>
+            </span>
+            <span className="shrink-0 text-right">
+              <span
+                className="block tabular-nums leading-none"
+                style={{ fontFamily: "var(--font-serif)", fontSize: "1.25rem" }}
+              >
+                {formatINR(total)}
+              </span>
+              <span className="mt-1.5 block text-[0.56rem] uppercase tracking-[0.22em] text-[color:var(--color-charcoal-soft)]">
+                <span className="group-open:hidden">Details ▾</span>
+                <span className="hidden group-open:inline">Hide ▴</span>
+              </span>
+            </span>
+          </summary>
+          <div className="border-t border-[color:var(--color-rule)] px-4 pb-4 pt-3">
+            <ul className="grid gap-2.5 text-[0.85rem]">
+              {lines.map((l) => (
+                <li key={l.id} className="flex items-baseline justify-between gap-4">
+                  <span className="leading-snug">
+                    {lineIsGift(l) ? giftDisplayTitle(l.productTitle) : l.productTitle}
+                    {l.quantity > 1 && (
+                      <span className="text-[color:var(--color-charcoal-soft)]"> × {l.quantity}</span>
+                    )}
+                  </span>
+                  <span className="shrink-0 tabular-nums">
+                    {l.price === 0 ? "Free" : formatINR(l.price * l.quantity)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <dl className="mt-3 grid gap-1.5 border-t border-[color:var(--color-rule)] pt-3 text-[0.82rem]">
+              {discount > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-[color:var(--color-charcoal-soft)]">Discount</dt>
+                  <dd className="tabular-nums text-[color:var(--color-clay)]">− {formatINR(discount)}</dd>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <dt className="text-[color:var(--color-charcoal-soft)]">Shipping</dt>
+                <dd>{shipping === 0 ? "Complimentary" : formatINR(shipping)}</dd>
+              </div>
+            </dl>
+          </div>
+        </details>
+        <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[0.78rem] leading-[1.6] text-[color:var(--color-charcoal-soft)]">
+          {(live?.days || eta) && (
+            <span>
+              Arrives{" "}
+              <span className="text-[color:var(--color-charcoal)]">
+                {live?.days ? deliveryEstimateFromTransit(live.days) : eta}
+              </span>
+            </span>
+          )}
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_PREFILL)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4 hover:text-[color:var(--color-charcoal)]"
+          >
+            Questions? WhatsApp us
+          </a>
+        </p>
+      </div>
+
       {/* A plain form post: the route builds the signed PayU payload server-side
           so the merchant salt never reaches the browser. */}
       {/* Every field carries a "shipping …" autofill token, so Chrome, Safari
@@ -316,7 +431,14 @@ export function CheckoutForm({
         autoComplete="on"
         action="/api/payu/initiate"
         ref={formRef}
-        onBlur={(e) => saveProgress(e.currentTarget)}
+        onFocus={(e) => {
+          if (isTextField(e.target)) setTyping(true);
+        }}
+        onBlur={(e) => {
+          // Moving from one field to the next is still typing.
+          if (!isTextField(e.relatedTarget)) setTyping(false);
+          saveProgress(e.currentTarget);
+        }}
         // Pay records everything itself; a save racing it would only duplicate.
         onSubmit={(e) => {
           if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -350,7 +472,7 @@ export function CheckoutForm({
               </p>
             )}
             <p className="font-eyebrow">Contact</p>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-6">
               <Field
                 name="firstName"
                 defaultValue={initial?.firstName ?? ""}
@@ -373,6 +495,7 @@ export function CheckoutForm({
                 autoComplete="shipping email"
                 inputMode="email"
                 placeholder="you@example.com"
+                className="col-span-2 sm:col-span-1"
               />
               <Field
                 name="phone"
@@ -388,25 +511,26 @@ export function CheckoutForm({
                 // invalid pattern is ignored rather than enforced.
                 pattern="[0-9+\s\-]{10,16}"
                 title="A 10-digit mobile number"
+                className="col-span-2 sm:col-span-1"
               />
             </div>
 
             <p className="font-eyebrow mt-12">Shipping address</p>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-6">
               <Field
                 name="address1"
                 defaultValue={initial?.address1 ?? ""}
                 label="Address"
                 required
                 autoComplete="shipping address-line1"
-                className="sm:col-span-2"
+                className="col-span-2"
               />
               <Field
                 name="address2"
                 defaultValue={initial?.address2 ?? ""}
                 label="Apartment, floor (optional)"
                 autoComplete="shipping address-line2"
-                className="sm:col-span-2"
+                className="col-span-2"
               />
               <Field name="city" label="City" required autoComplete="shipping address-level2" defaultValue={initial?.city ?? ""} />
               <Field name="state" label="State" required autoComplete="shipping address-level1" defaultValue={initial?.state ?? ""} />
@@ -480,7 +604,10 @@ export function CheckoutForm({
 
         {/* Order summary */}
         <div className="md:col-span-5">
-          <div className="border border-[color:var(--color-rule)] bg-[color:var(--color-stardust-soft)] p-7 md:sticky md:top-32 md:p-8">
+          <div
+            ref={summaryRef}
+            className="border border-[color:var(--color-rule)] bg-[color:var(--color-stardust-soft)] p-7 md:sticky md:top-32 md:p-8"
+          >
             <p className="font-eyebrow">Your order</p>
 
             <ul className="mt-6 grid gap-4">
@@ -585,6 +712,41 @@ export function CheckoutForm({
               You will be taken to PayU to complete the payment securely. Cards,
               UPI, net banking and wallets are accepted.
             </p>
+          </div>
+        </div>
+
+        {/* Phones only: the total and Pay stay in reach while the form is
+            filled in. Pay with an empty field takes the customer straight to
+            it (the browser's own required-field check). data-checkout-bar:
+            the WhatsApp button and <body> read it (whatsapp-button.tsx,
+            app/layout.tsx). */}
+        <div
+          data-checkout-bar
+          aria-hidden={summaryVisible || typing || undefined}
+          className={cn(
+            "fixed inset-x-0 bottom-0 z-40 border-t border-[color:var(--color-rule)] bg-[color:var(--color-white)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur transition-transform duration-300 ease-[var(--ease-quint)] md:hidden",
+            (summaryVisible || typing) && "pointer-events-none translate-y-full"
+          )}
+        >
+          <div className="flex h-[68px] items-center justify-between gap-4 px-5">
+            <div className="min-w-0">
+              <p className="text-[0.6rem] uppercase tracking-[0.26em] text-[color:var(--color-charcoal-soft)]">
+                Total{shipping === 0 ? " · free shipping" : ""}
+              </p>
+              <p
+                className="tabular-nums leading-tight"
+                style={{ fontFamily: "var(--font-serif)", fontSize: "1.2rem" }}
+              >
+                {formatINR(total)}
+              </p>
+            </div>
+            <button
+              type="submit"
+              tabIndex={summaryVisible || typing ? -1 : undefined}
+              className="shrink-0 bg-[color:var(--color-charcoal)] px-7 py-3.5 text-[0.7rem] uppercase tracking-[0.28em] text-[color:var(--color-ivory)] transition-colors hover:bg-[color:var(--color-clay-deep)]"
+            >
+              Pay now →
+            </button>
           </div>
         </div>
       </form>

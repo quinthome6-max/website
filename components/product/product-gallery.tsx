@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { photoAlt } from "@/lib/data/image-alts";
 import { FilmPlayer } from "@/components/product/film-player";
+import { PhotoViewer } from "@/components/product/photo-viewer";
 import type { ProductFilm } from "@/lib/types";
 
 /** A designed (non-photo) slide shown after the first image, e.g. a spec sheet. */
@@ -34,8 +35,11 @@ type Slide =
 
 /**
  * Editorial gallery – vertically stacked thumbs on the left,
- * large image on the right (desktop). Stacks on mobile.
+ * large image on the right (desktop). Stacks on mobile, where the large image
+ * also swipes from one slide to the next.
  * No carousels with dots – switch via small numbered thumbs.
+ * Tapping a photo opens it full screen to zoom (photo-viewer.tsx): Clarity
+ * counted ~200 taps on the main Loom photo that did nothing (10–12 Dec 2026).
  * The first photo leads; optional designed `cards` (e.g. a specifications
  * sheet) come straight after it, then the other photos, then any `after`
  * images, then the film.
@@ -52,6 +56,39 @@ export function ProductGallery({ images, alt, cards = [], after = [], film }: Pr
   const total = slides.length;
   const [active, setActive] = useState(0);
   const single = total <= 1;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const thumbsRef = useRef<HTMLDivElement>(null);
+
+  // Phones: after a swipe, keep the matching thumb in sight in its row.
+  useEffect(() => {
+    const row = thumbsRef.current;
+    const thumb = row?.children[active] as HTMLElement | undefined;
+    if (!row || !thumb || row.scrollWidth <= row.clientWidth + 1) return;
+    const left = thumb.offsetLeft;
+    const right = left + thumb.offsetWidth;
+    if (left < row.scrollLeft || right > row.scrollLeft + row.clientWidth) {
+      row.scrollTo({ left: left - (row.clientWidth - thumb.offsetWidth) / 2, behavior: "smooth" });
+    }
+  }, [active]);
+
+  // Only photos open in the viewer, not the designed cards or the film.
+  const photoSlides = slides.flatMap((s, i) => (s.kind === "image" ? [{ i, src: s.src }] : []));
+  const photos = photoSlides.map((p) => ({ src: p.src, alt: photoAlt(p.src, alt) }));
+  const [viewing, setViewing] = useState<number | null>(null);
+  const openViewer = (slide: number) => {
+    const at = photoSlides.findIndex((p) => p.i === slide);
+    if (at >= 0) setViewing(at);
+  };
+
+  const select = (i: number) => {
+    setActive(i);
+    // On a phone the stage is a swipe track: bring the chosen slide into view.
+    // On desktop the slides are stacked and simply crossfade.
+    const track = trackRef.current;
+    if (track && track.scrollWidth > track.clientWidth + 1) {
+      track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+    }
+  };
 
   return (
     <div
@@ -63,17 +100,17 @@ export function ProductGallery({ images, alt, cards = [], after = [], film }: Pr
       {/* Thumbnails – vertical on desktop, horizontal scroll on mobile.
           Hidden when there's only one slide. */}
       {!single && (
-        <div className="order-2 flex gap-3 overflow-x-auto md:order-1 md:flex-col md:gap-3">
+        <div ref={thumbsRef} className="relative order-2 flex gap-3 overflow-x-auto md:order-1 md:flex-col md:gap-3">
           {slides.map((slide, i) => {
             const on = active === i;
-            const select = () => setActive(i);
+            const pick = () => select(i);
             return slide.kind === "image" ? (
               <button
                 key={slide.key}
                 type="button"
-                onMouseEnter={select}
-                onFocus={select}
-                onClick={select}
+                onMouseEnter={pick}
+                onFocus={pick}
+                onClick={pick}
                 className={cn(
                   "relative aspect-[4/5] w-14 shrink-0 overflow-hidden border transition-all duration-500",
                   on
@@ -90,9 +127,9 @@ export function ProductGallery({ images, alt, cards = [], after = [], film }: Pr
               <button
                 key={slide.key}
                 type="button"
-                onMouseEnter={select}
-                onFocus={select}
-                onClick={select}
+                onMouseEnter={pick}
+                onFocus={pick}
+                onClick={pick}
                 className={cn(
                   "relative aspect-[4/5] w-14 shrink-0 overflow-hidden border bg-black transition-all duration-500",
                   on
@@ -112,9 +149,9 @@ export function ProductGallery({ images, alt, cards = [], after = [], film }: Pr
               <button
                 key={slide.key}
                 type="button"
-                onMouseEnter={select}
-                onFocus={select}
-                onClick={select}
+                onMouseEnter={pick}
+                onFocus={pick}
+                onClick={pick}
                 className={cn(
                   "relative flex aspect-[4/5] w-14 shrink-0 items-center justify-center overflow-hidden border bg-[color:var(--color-stardust-soft)] px-1 text-center text-[0.56rem] uppercase leading-tight tracking-[0.12em] transition-all duration-500",
                   on
@@ -132,40 +169,86 @@ export function ProductGallery({ images, alt, cards = [], after = [], film }: Pr
 
       {/* Main stage */}
       {/* White ground: during the crossfade both slides are part-transparent,
-          and a tinted ground showed through as a beige flash between photos. */}
+          and a tinted ground showed through as a beige flash between photos.
+          Phones: the slides sit side by side in a snap-scrolling track, so a
+          swipe moves to the next. Desktop: stacked, and they crossfade. */}
       <div className="relative order-1 aspect-[4/5] overflow-hidden bg-[color:var(--color-white)] md:order-2">
-        {slides.map((slide, i) => (
-          <div
-            key={slide.key}
-            className={cn(
-              "absolute inset-0 transition-opacity duration-[900ms] ease-[var(--ease-quint)]",
-              active === i ? "opacity-100" : "pointer-events-none opacity-0"
-            )}
-          >
-            {slide.kind === "image" ? (
-              <Image
-                src={slide.src}
-                alt={photoAlt(slide.src, alt)}
-                fill
-                priority={i === 0}
-                sizes="(min-width: 768px) 520px, 100vw"
-                className="object-cover"
-              />
-            ) : slide.kind === "film" ? (
-              <div className="absolute inset-0 bg-black">
-                <FilmPlayer film={slide.film} active={active === i} fit="contain" controls="right" />
-              </div>
-            ) : (
-              slide.card.content
-            )}
-          </div>
-        ))}
+        <div
+          ref={trackRef}
+          onScroll={(e) => {
+            const t = e.currentTarget;
+            if (t.scrollWidth <= t.clientWidth + 1) return;
+            const i = Math.round(t.scrollLeft / t.clientWidth);
+            setActive((a) => (a === i ? a : i));
+          }}
+          className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:block md:overflow-hidden"
+        >
+          {slides.map((slide, i) => (
+            <div
+              key={slide.key}
+              className={cn(
+                "relative h-full w-full shrink-0 snap-start snap-always md:absolute md:inset-0 md:transition-opacity md:duration-[900ms] md:ease-[var(--ease-quint)]",
+                active === i ? "md:opacity-100" : "md:pointer-events-none md:opacity-0"
+              )}
+            >
+              {slide.kind === "image" ? (
+                <button
+                  type="button"
+                  onClick={() => openViewer(i)}
+                  aria-label={`Enlarge image ${i + 1} of ${total}`}
+                  className="absolute inset-0 block cursor-zoom-in"
+                >
+                  <Image
+                    src={slide.src}
+                    alt={photoAlt(slide.src, alt)}
+                    fill
+                    priority={i === 0}
+                    sizes="(min-width: 768px) 520px, 100vw"
+                    className="object-cover"
+                  />
+                </button>
+              ) : slide.kind === "film" ? (
+                <div className="absolute inset-0 bg-black">
+                  <FilmPlayer film={slide.film} active={active === i} fit="contain" controls="right" />
+                </div>
+              ) : (
+                slide.card.content
+              )}
+            </div>
+          ))}
+        </div>
 
         {/* Slide counter */}
-        <div className="absolute bottom-5 left-5 text-[0.6rem] uppercase tracking-[0.32em] text-[color:var(--color-stardust)]/85 mix-blend-difference tabular-nums">
+        <div className="pointer-events-none absolute bottom-5 left-5 text-[0.6rem] uppercase tracking-[0.32em] text-[color:var(--color-stardust)]/85 mix-blend-difference tabular-nums">
           {String(active + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </div>
+
+        {/* A quiet sign that the photo opens larger. */}
+        {slides[active]?.kind === "image" && (
+          <button
+            type="button"
+            onClick={() => openViewer(active)}
+            aria-label="View full screen"
+            className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--color-white)]/80 text-[color:var(--color-charcoal)] backdrop-blur transition-colors hover:bg-[color:var(--color-white)]"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="h-4 w-4">
+              <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+            </svg>
+          </button>
+        )}
       </div>
+
+      {viewing !== null && (
+        <PhotoViewer
+          photos={photos}
+          start={viewing}
+          onClose={(at) => {
+            setViewing(null);
+            const slide = photoSlides[at]?.i;
+            if (slide !== undefined) select(slide);
+          }}
+        />
+      )}
     </div>
   );
 }
