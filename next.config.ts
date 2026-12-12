@@ -117,6 +117,17 @@ const nextConfig: NextConfig = {
       // anything already indexed or shared keeps working and passes its ranking on.
       { source: "/shop", destination: "/range", statusCode: 301 as const },
       { source: "/shop/:slug*", destination: "/range/:slug*", statusCode: 301 as const },
+      // A link with the site address pasted into it twice, e.g.
+      // /range/scented-candleshttps:/www.quinthome.in/range/scented-candles
+      // (a Meta candle ad, Dec 2026: a 404 for everyone who tapped it). Sent to
+      // the page the second address names; the ad's fbclid/utm tags carry over.
+      // Temporary, so a search engine never keeps the doubled address.
+      ...["https", "http"].flatMap((scheme) =>
+        ["www.quinthome.in", "quinthome.in"].flatMap((host) => [
+          { source: `/:before(.*)${scheme}\\:/${host}/:after+`, destination: "/:after+", statusCode: 302 as const },
+          { source: `/:before(.*)${scheme}\\:/${host}`, destination: "/", statusCode: 302 as const },
+        ])
+      ),
     ];
   },
 };
