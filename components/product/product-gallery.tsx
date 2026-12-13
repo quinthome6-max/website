@@ -43,7 +43,18 @@ type Slide =
  * The first photo leads; optional designed `cards` (e.g. a specifications
  * sheet) come straight after it, then the other photos, then any `after`
  * images, then the film.
+ *
+ * Product pages only: the photos move on by themselves, one every SLIDE_MS,
+ * while nobody is looking closely — the cursor over the gallery (or keyboard
+ * focus in it) holds the current photo, and on phones a finger on it does, for
+ * TOUCH_REST_MS after it lifts. Only photos take part: the designed cards are
+ * passed over, and a chosen film is never moved away from. Nothing moves while
+ * the gallery is out of sight, the full-screen viewer is open, or the device
+ * asks for reduced motion.
  */
+const SLIDE_MS = 2000;
+const TOUCH_REST_MS = 5000;
+
 export function ProductGallery({ images, alt, cards = [], after = [], film }: Props) {
   const photo = (src: string) => ({ kind: "image" as const, key: src, src });
   const slides: Slide[] = [
@@ -58,6 +69,7 @@ export function ProductGallery({ images, alt, cards = [], after = [], film }: Pr
   const single = total <= 1;
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   // Phones: after a swipe, keep the matching thumb in sight in its row.
   useEffect(() => {
@@ -90,8 +102,54 @@ export function ProductGallery({ images, alt, cards = [], after = [], film }: Pr
     }
   };
 
+  // The slideshow: what holds it, and the photo it moves to next.
+  const photoAt = slides.flatMap((s, i) => (s.kind === "image" ? [i] : []));
+  const nextPhoto = photoAt.find((i) => i > active) ?? photoAt[0];
+  const [hovered, setHovered] = useState(false);
+  const [keyFocus, setKeyFocus] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const [inView, setInView] = useState(false);
+  const touchRest = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (touchRest.current) clearTimeout(touchRest.current);
+  }, []);
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || photoAt.length < 2) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [photoAt.length]);
+  const held =
+    hovered || keyFocus || touching || viewing !== null || slides[active]?.kind === "film";
+  useEffect(() => {
+    if (photoAt.length < 2 || held || !inView) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setTimeout(() => select(nextPhoto), SLIDE_MS);
+    return () => clearTimeout(t);
+  }, [active, held, inView, nextPhoto, photoAt.length]);
+
   return (
     <div
+      ref={rootRef}
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "touch") setHovered(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "touch") setHovered(false);
+      }}
+      onTouchStart={() => {
+        if (touchRest.current) clearTimeout(touchRest.current);
+        setTouching(true);
+      }}
+      onTouchEnd={() => {
+        if (touchRest.current) clearTimeout(touchRest.current);
+        touchRest.current = setTimeout(() => setTouching(false), TOUCH_REST_MS);
+      }}
+      onFocus={(e) => setKeyFocus(e.target.matches(":focus-visible"))}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setKeyFocus(false);
+      }}
       className={cn(
         "grid gap-4 md:max-w-[37rem]",
         !single && "md:grid-cols-[60px_1fr] md:gap-5"
@@ -203,6 +261,7 @@ export function ProductGallery({ images, alt, cards = [], after = [], film }: Pr
                     alt={photoAlt(slide.src, alt)}
                     fill
                     priority={i === 0}
+                    loading={i !== 0 && i === nextPhoto ? "eager" : undefined}
                     sizes="(min-width: 768px) 520px, 100vw"
                     className="object-cover"
                   />
@@ -244,6 +303,9 @@ export function ProductGallery({ images, alt, cards = [], after = [], film }: Pr
           start={viewing}
           onClose={(at) => {
             setViewing(null);
+            // The viewer covered the page, so the cursor's way out of the
+            // gallery was never seen; the next move over it counts again.
+            setHovered(false);
             const slide = photoSlides[at]?.i;
             if (slide !== undefined) select(slide);
           }}
