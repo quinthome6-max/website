@@ -20,6 +20,12 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-12-14 — Journal photos shown whole, at their own shape
+- **What:** article cover and in-text photos were forced into fixed frames (16:9 cover, 3:2 in text), cutting 45–65% off portrait product shots (a Monolith with no top, candles with no lid). They now show at their own shape, no taller than min(80vh, 760px), centred; the space is reserved before load from `lib/data/image-sizes.json`, so nothing jumps (CLS). Article cards on /journal and "Continue reading" keep their uniform frames.
+- **Why:** the user saw the blog images cropping oddly.
+- **Where:** `components/journal/journal-figure.tsx`, `app/journal/[slug]/page.tsx`, `scripts/image-sizes.mjs` (run it after adding images; a photo missing from the list still shows whole, just without reserved space).
+- **Check:** all 24 articles on a local production build, phone and desktop: 96 article photos, 0 cut off, all loaded.
+
 ## 2026-12-10 — Growth plan, on-site part: 3 new articles, 4 guides upgraded, links to the pages Google hasn't indexed
 - **New articles:** how-to-make-your-house-smell-like-a-temple, best-diffuser-for-bathroom, anniversary-gifts-for-couples. 24 articles in all. Covers are cropped from our own product photos.
 - **Upgraded guides:**

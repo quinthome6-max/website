@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { journal, getJournalPost, journalNewestFirst } from "@/lib/data/journal";
 import { FadeUp } from "@/components/motion/fade-up";
 import { ShopBlock } from "@/components/journal/shop-block";
+import { JournalFigure } from "@/components/journal/journal-figure";
 import { parseShopBlock } from "@/lib/data/shop-items";
 import { getCommerceMap } from "@/lib/shopify/commerce";
 import { shopCards } from "@/lib/shop-cards";
@@ -280,21 +281,17 @@ export default async function JournalPostPage({
       <FadeUp>
         <section className="bg-[color:var(--color-stardust-soft)] py-12 md:py-16">
           <div className="mx-auto max-w-[var(--container-content)] px-6 md:px-10">
-            <figure>
-              <div className="relative aspect-[16/9] overflow-hidden bg-[color:var(--color-aerial-soft)]">
-                <Image
-                  src={post.cover}
-                  alt={post.title}
-                  fill
-                  sizes="(min-width: 768px) 70vw, 100vw"
-                  className="object-cover"
-                />
-              </div>
-              <figcaption className="mt-3 flex items-center justify-between text-[0.6rem] uppercase tracking-[0.32em] text-[color:var(--color-charcoal-soft)]">
-                <span>{post.eyebrow}</span>
-                <span>{formatDate(post.publishedAt)}</span>
-              </figcaption>
-            </figure>
+            <JournalFigure
+              src={post.cover}
+              alt={post.title}
+              sizes="(min-width: 768px) 70vw, 100vw"
+              caption={
+                <figcaption className="mt-3 flex items-center justify-between text-[0.6rem] uppercase tracking-[0.32em] text-[color:var(--color-charcoal-soft)]">
+                  <span>{post.eyebrow}</span>
+                  <span>{formatDate(post.publishedAt)}</span>
+                </figcaption>
+              }
+            />
           </div>
         </section>
       </FadeUp>
@@ -398,22 +395,19 @@ export default async function JournalPostPage({
                   if (block.kind === "img") {
                     return (
                       <FadeUp key={i} delay={delay}>
-                        <figure className="py-4">
-                          <div className="relative aspect-[3/2] overflow-hidden bg-[color:var(--color-aerial-soft)]">
-                            <Image
-                              src={block.src}
-                              alt={block.alt}
-                              fill
-                              sizes="(min-width: 768px) 60vw, 100vw"
-                              className="object-cover"
-                            />
-                          </div>
-                          {block.alt && (
-                            <figcaption className="mt-3 text-[0.6rem] uppercase tracking-[0.32em] text-[color:var(--color-charcoal-soft)]">
-                              {block.alt}
-                            </figcaption>
-                          )}
-                        </figure>
+                        <JournalFigure
+                          className="py-4"
+                          src={block.src}
+                          alt={block.alt}
+                          sizes="(min-width: 768px) 60vw, 100vw"
+                          caption={
+                            block.alt && (
+                              <figcaption className="mt-3 text-[0.6rem] uppercase tracking-[0.32em] text-[color:var(--color-charcoal-soft)]">
+                                {block.alt}
+                              </figcaption>
+                            )
+                          }
+                        />
                       </FadeUp>
                     );
                   }
