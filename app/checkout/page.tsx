@@ -6,6 +6,7 @@ import { CheckoutForm } from "@/components/checkout/checkout-form";
 import { SHIPPING_FLAT } from "@/lib/checkout-config";
 import { TrackCheckout } from "@/components/analytics/track-checkout";
 import { checkoutNotice } from "@/lib/checkout-notices";
+import { diffusers } from "@/lib/data/diffusers";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -31,6 +32,7 @@ export default async function CheckoutPage({
         shippingFlat={SHIPPING_FLAT}
         notice={checkoutNotice(error)}
         prefill={prefill}
+        deviceSlugs={diffusers.map((d) => d.slug)}
       />
     </>
   );

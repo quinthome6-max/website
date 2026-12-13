@@ -15,6 +15,7 @@ import { rememberForReviewSurvey } from "@/lib/analytics/customer-reviews";
 import type { CheckoutPrefill } from "@/lib/checkout-prefill";
 import { giftDisplayTitle, lineIsGift } from "@/lib/cart-gift";
 import { WHATSAPP_NUMBER, WHATSAPP_PREFILL } from "@/lib/contact";
+import { CheckoutAssurance } from "@/components/checkout/checkout-assurance";
 
 const inputClass =
   "w-[100%] border-b border-[color:var(--color-rule)] bg-transparent py-2.5 text-[0.95rem] outline-none transition-colors placeholder:text-[color:var(--color-charcoal-soft)]/60 focus:border-[color:var(--color-charcoal)]";
@@ -87,8 +88,12 @@ export function CheckoutForm({
   shippingFlat,
   notice = null,
   prefill = null,
+  deviceSlugs = [],
 }: {
   shippingFlat: number;
+  /** Our slugs for the diffusers (a cart line's `handle`), which carry the
+   *  warranty and EMI. */
+  deviceSlugs?: string[];
   /** Why the payment could not be started, when the customer was sent back. */
   notice?: string | null;
   /** Details already on record for this bag, from the server. */
@@ -319,6 +324,7 @@ export function CheckoutForm({
   const paid = lines.filter((l) => !lineIsGift(l));
   const lead = paid[0] ?? lines[0];
   const others = Math.max(0, paid.length - 1);
+  const device = paid.some((l) => deviceSlugs.includes(l.handle));
 
   if (lines.length === 0) {
     return (
@@ -473,6 +479,10 @@ export function CheckoutForm({
             Questions? WhatsApp us
           </a>
         </p>
+        <CheckoutAssurance
+          device={device}
+          className="mt-5 border-t border-[color:var(--color-rule)] pt-4"
+        />
       </div>
 
       {/* A plain form post: the route builds the signed PayU payload server-side
@@ -767,6 +777,8 @@ export function CheckoutForm({
                 →
               </span>
             </button>
+
+            <CheckoutAssurance device={device} className="mt-6 hidden md:grid" />
 
             <p className="mt-5 text-[0.75rem] leading-[1.65] text-[color:var(--color-charcoal-soft)]">
               You will be taken to PayU to complete the payment securely. Cards,

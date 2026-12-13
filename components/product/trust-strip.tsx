@@ -79,13 +79,13 @@ const BOX = (
     <path d="M3.5 7.3 12 11.8l8.5-4.5M12 11.8v9.4" />
   </>
 );
-const SHIELD = (
+export const SHIELD = (
   <>
     <path d="M12 2.8 19.5 5.6v6c0 4.6-3.2 8.2-7.5 9.6-4.3-1.4-7.5-5-7.5-9.6v-6z" />
     <path d="m8.8 12 2.2 2.2 4.2-4.4" />
   </>
 );
-const BADGE = (
+export const BADGE = (
   <>
     <circle cx="12" cy="9.5" r="6" />
     <path d="m8.6 14.4-1.4 6.8 4.8-2.6 4.8 2.6-1.4-6.8" />
