@@ -14,6 +14,7 @@ import { CandleProductPage } from "@/components/product/candle-page";
 import { PriceTag } from "@/components/product/price-tag";
 import { FadeUp } from "@/components/motion/fade-up";
 import { CATEGORY_CRUMB } from "@/components/layout/breadcrumbs";
+import { ProductGuides } from "@/components/product/product-guides";
 import { DiffuserHero } from "@/components/product/diffuser-hero";
 import { DiffuserCompare } from "@/components/sections/diffuser-compare";
 import { OilHero } from "@/components/product/oil-hero";
@@ -310,6 +311,8 @@ export default async function ProductPage({
         </div>
       </section>
 
+      {/* §  FROM THE JOURNAL  –  guides for this device */}
+      <ProductGuides slug={product.slug} />
     </article>
   );
 }
@@ -446,6 +449,9 @@ async function OilProductPage({ oil }: { oil: FragranceOil }) {
           </div>
         </div>
       </section>
+
+      {/* §  FROM THE JOURNAL  –  guides for this oil */}
+      <ProductGuides slug={oil.slug} />
     </article>
   );
 }

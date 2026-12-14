@@ -20,6 +20,19 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-12-14 — Internal links: related "Continue reading", guides on product pages, 10 links in article text
+- **Found (crawl of all 57 sitemap pages, links in page content only, header and footer left out):**
+  - "Continue reading" showed the two newest articles under every article, so all 24 pointed at the anniversary and bathroom pieces (26–27 linking pages each) and almost nowhere else.
+  - Product pages linked to other products only, never to a guide.
+  - best-fragrance-oils-for-diffuser-india, the page with the most impressions (1,163, position 11.6), had links from 3 pages. how-to-make-your-home-smell-good had 1, diffuser-for-office 2, diffuser-for-large-room 3.
+- **What:**
+  - "Continue reading" now shows two related articles picked by hand (`lib/data/journal-related.ts`). Every article is picked by at least one other. A new article without an entry falls back to the newest, so add it there when it goes up.
+  - Every diffuser, oil and candle page ends with "From the Journal": three guides, with the link words written per product so the same guide is introduced differently from each page (`lib/data/product-guides.ts`, `components/product/product-guides.tsx`).
+  - 10 links added inside articles, where the text already led there: the diffuser buying guide now links to /range/waterless-diffusers, the oils guide and the pets guide; how-to-use links to the oils guide; the hotel article to /range/hotel-fragrance-oils; large-room to diffuser-for-office; bedroom to the pets guide; car and Diwali gifting to /gifting; housewarming to /range/scented-candles. No facts changed.
+- **Result (pages linking from content, before → after):** best-fragrance-oils 3 → 20 (18 different link wordings), how-to-make-your-home-smell-good 1 → 8, how-to-use 9 → 14, diffuser-for-office 2 → 6, large-room 3 → 7, bedroom 4 → 8, best-aroma-diffuser 11 → 14, temple 7 → 10. Anniversary and bathroom drop from 26–27 to 6–7, their fair share.
+- **Why:** the user asked to act on a post citing Zyppy's study of 23 million internal links (more links and varied link words went with more clicks). Growth plan, "near-page-1 pages".
+- **Check:** the 28 days to 10 January, against 107 clicks and 4,230 impressions. Watch best-fragrance-oils-for-diffuser-india and best-aroma-diffuser-for-home-india move from position 10–12 onto page 1.
+
 ## 2026-12-14 — Journal photos shown whole, at their own shape
 - **What:** article cover and in-text photos were forced into fixed frames (16:9 cover, 3:2 in text), cutting 45–65% off portrait product shots (a Monolith with no top, candles with no lid). They now show at their own shape, no taller than min(80vh, 760px), centred; the space is reserved before load from `lib/data/image-sizes.json`, so nothing jumps (CLS). Article cards on /journal and "Continue reading" keep their uniform frames.
 - **Why:** the user saw the blog images cropping oddly.

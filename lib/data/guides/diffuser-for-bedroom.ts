@@ -46,7 +46,7 @@ export const post: JournalPost = {
     "**What is the best diffuser for a bedroom?**",
     "A quiet waterless diffuser sized to the room, run low on an evening schedule. The Pillar is rated at 35 dB or less, the Ember doubles as a bedside clock, and the Loom has a warm glow and a knob.",
     "**Should I run a room diffuser while I sleep?**",
-    "There is no flame, heat or water, and used as directed our diffusers are safe around children and pets. Still, a short evening slot at a low setting is usually all a bedroom needs, and it makes the bottle last longer.",
+    "There is no flame, heat or water, and used as directed our diffusers are safe around children and pets. Still, a short evening slot at a low setting is usually all a bedroom needs, and it makes the bottle last longer. Where to put it in a home with pets or a baby is in our [careful guide to diffusers around pets and small children](/journal/are-diffusers-safe-for-pets-and-babies).",
     "**What is the best aroma oil for sleep?**",
     "We don't make sleep claims for any oil. For the bedroom at night, choose a soft, warm scent you enjoy and run it low for the last part of the evening. Soft Hour or The Arrival is where we would start.",
     "**Which is the quietest waterless diffuser?**",

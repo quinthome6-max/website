@@ -5,7 +5,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { journal, getJournalPost, journalNewestFirst } from "@/lib/data/journal";
+import { journal, getJournalPost } from "@/lib/data/journal";
+import { continueReading } from "@/lib/data/journal-related";
 import { FadeUp } from "@/components/motion/fade-up";
 import { ShopBlock } from "@/components/journal/shop-block";
 import { JournalFigure } from "@/components/journal/journal-figure";
@@ -178,8 +179,8 @@ export default async function JournalPostPage({
   if (!post) notFound();
   const faq = faqFrom(post.body);
 
-  // Newest others first, so every older entry links forward to fresh writing.
-  const others = journalNewestFirst().filter((p) => p.slug !== slug).slice(0, 2);
+  // Two related pieces, picked by hand (lib/data/journal-related.ts).
+  const others = continueReading(slug);
   const index = journal.findIndex((p) => p.slug === slug) + 1;
 
   const blocks = post.body.map(toBlock);

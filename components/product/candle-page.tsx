@@ -2,6 +2,7 @@ import { AddToBag } from "@/components/product/add-to-bag";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { CandleCompare } from "@/components/product/candle-compare";
 import { CandleScenes } from "@/components/product/candle-scenes";
+import { ProductGuides } from "@/components/product/product-guides";
 import { TrackView } from "@/components/analytics/track-view";
 import { pixelId } from "@/lib/analytics/pixel";
 import { FadeUp } from "@/components/motion/fade-up";
@@ -165,6 +166,8 @@ export async function CandleProductPage({ candle }: { candle: Candle }) {
 
       <CandleCompare current={candle.slug} />
 
+      {/* From the Journal: guides for this candle */}
+      <ProductGuides slug={candle.slug} />
     </div>
   );
 }
