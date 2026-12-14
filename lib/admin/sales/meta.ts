@@ -15,7 +15,11 @@
 
 import { shiftDay } from "./range";
 
-const TOKEN = process.env.META_ADS_TOKEN;
+// Trimmed, and any wrapping quotes dropped: a pasted token often ends in a
+// space or line break, and Meta answers that with "Malformed access token"
+// as if the token were dead (tested 14 Dec 2026: any trailing space, tab or
+// newline gives exactly that message; a wrong token says "Cannot parse").
+const TOKEN = (process.env.META_ADS_TOKEN ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").trim();
 const ACCOUNT = (process.env.META_AD_ACCOUNT_ID ?? "").trim();
 const VERSION = process.env.META_GRAPH_VERSION || "v23.0";
 
@@ -59,8 +63,8 @@ const isoOrNull = (unix?: number) => (unix && unix > 0 ? new Date(unix * 1000).t
  * Asks Meta about the token itself (debug_token), so the Sales page and the
  * daily check can say "working, never expires" or "Meta refuses it" before a
  * view fails for no visible reason. On 7 Dec 2026 a never-expiring system-user
- * token went from working to "Malformed access token" overnight: it had been
- * revoked, not expired, so expiry alone is not enough to watch.
+ * token went from working to "Malformed access token" overnight, so expiry
+ * alone is not enough to watch.
  */
 export async function tokenStatus(): Promise<Result<TokenStatus>> {
   if (!metaAdsConfigured) return { ok: false, error: "Meta Ads is not connected" };
