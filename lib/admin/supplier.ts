@@ -56,6 +56,34 @@ export function supplierStreetLines(): string[] {
     .filter(Boolean);
 }
 
+/** One line of the bank details, e.g. { label: "IFSC", value: "…" }. */
+export interface BankLine {
+  label: string;
+  value: string;
+}
+
+/**
+ * The account a business buyer pays into, printed on B2B manual invoices only
+ * (the owner's request, 14 Dec 2026): never on website order invoices, which
+ * are paid at checkout.
+ *
+ * Read from SUPPLIER_BANK, "Label: value" pairs separated by "|" (the value
+ * may itself contain a colon, e.g. a branch address), set in Vercel and in
+ * .env.local, not written here: the repository is public. Only the server
+ * can read it; in the browser this is empty.
+ */
+export function supplierBankLines(): BankLine[] {
+  return (process.env.SUPPLIER_BANK ?? "")
+    .split("|")
+    .map((part) => {
+      const at = part.indexOf(":");
+      return at > 0
+        ? { label: part.slice(0, at).trim(), value: part.slice(at + 1).trim() }
+        : { label: "", value: part.trim() };
+    })
+    .filter((l) => l.value);
+}
+
 /**
  * Address as printed on the invoice, skipping anything not yet confirmed.
  * `street` adds the full street lines, for a business buyer.

@@ -1,5 +1,5 @@
 import type { Invoice, InvoiceCustomer } from "./orders";
-import { SUPPLIER, supplierAddressLines, supplierGaps, supplierStreetLines } from "./supplier";
+import { SUPPLIER, supplierAddressLines, supplierGaps, supplierStreetLines, type BankLine } from "./supplier";
 import { amountInWords } from "./words";
 import { richLine, typedLines } from "./doc-text";
 import { giftDisplayTitle } from "@/lib/cart-gift";
@@ -132,6 +132,13 @@ export interface InvoiceHtmlOptions {
    *  when left out; the invoice editor's preview, drawn in the browser where
    *  they can't be read, is handed them by its page. */
   supplierStreet?: string[];
+  /** A sale to a business. Left out, a buyer with a GSTIN is one (website
+   *  orders); a manual invoice says which it is (D2C or B2B). */
+  b2b?: boolean;
+  /** Bank details for payment, printed on a B2B invoice. Only manual
+   *  invoices pass them: website orders are paid at checkout. An empty list
+   *  means they should print but aren't set on this server. */
+  bank?: BankLine[];
 }
 
 export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string {
@@ -140,9 +147,11 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
   const stampWord = { paid: "PAID", draft: "DRAFT", cancelled: "CANCELLED", none: "" }[stamp];
   const noteLines = typedLines(opts.notes ?? "");
   const inter = inv.interState;
-  // A buyer with a GSTIN is a business (B2B): their invoice carries the
-  // supplier's full registered address. Everyone else's shows the city.
-  const b2b = Boolean(inv.billTo.gstin || inv.customer.gstin);
+  // A sale to a business (B2B) carries the supplier's full registered address
+  // and the B2B terms; everyone else's shows the city. Unless told, a buyer
+  // with a GSTIN is a business.
+  const b2b = opts.b2b ?? Boolean(inv.billTo.gstin || inv.customer.gstin);
+  const bank = b2b ? opts.bank : undefined;
   const street = b2b ? (opts.supplierStreet ?? supplierStreetLines()) : [];
 
   // Only the columns that apply: CGST+SGST inside the state, IGST outside.
@@ -310,6 +319,11 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
   .notes h4{font-size:8.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--charcoal-soft);margin:0 0 6px;font-weight:600}
   .notes p{margin:0 0 3px;font-size:11px;line-height:1.55}
   .notes strong{font-weight:600;color:var(--charcoal)}
+  .bank{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
+  .bank h4{font-size:8.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--charcoal-soft);margin:0 0 6px;font-weight:600}
+  .bank dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 22px;margin:0;font-size:11px;line-height:1.5}
+  .bank dt{color:var(--charcoal-soft)}
+  .bank dd{margin:0;color:var(--charcoal);font-weight:500}
   .terms{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
   .terms h4{font-size:8.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--charcoal-soft);margin:0 0 6px;font-weight:600}
   .terms ol{margin:0;padding-left:16px;font-size:10px;line-height:1.55;color:var(--charcoal-soft)}
@@ -461,6 +475,12 @@ ${stampWord ? `<span class="paid${stamp === "paid" ? "" : " " + stamp}" aria-hid
 </div>
 </div>
 
+${bank && !bank.length ? `<div class="warn noprint"><strong>Bank details missing.</strong>
+  This is a B2B invoice, so it should carry the bank details for payment, but
+  they aren't set on this server (SUPPLIER_BANK).</div>` : ""}
+${bank?.length ? `<div class="bank"><h4>Bank details for payment</h4><dl>${bank
+  .map((l) => `<dt>${esc(l.label)}</dt><dd>${esc(l.value)}</dd>`)
+  .join("")}</dl></div>` : ""}
 ${noteLines.length ? `<div class="notes"><h4>Notes</h4>${noteLines.map((l) => `<p>${richLine(l)}</p>`).join("")}</div>` : ""}
 <div class="terms"><h4>Terms &amp; Conditions</h4>${
   b2b

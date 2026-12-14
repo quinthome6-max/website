@@ -19,6 +19,18 @@ import { emptyQuote, financialYear } from "@/lib/admin/quotes/types";
 
 export type InvoiceStatus = "draft" | "issued" | "cancelled";
 
+/**
+ * Who the sale is to. D2C: a person, as on the website. B2B: a business,
+ * whose invoice adds the supplier's full address, the B2B terms and the bank
+ * details for payment. Saved invoices from before the choice existed (and new
+ * ones until it is made) follow the buyer: a GSTIN makes it B2B.
+ */
+export type InvoiceChannel = "d2c" | "b2b";
+
+export function invoiceIsB2B(inv: { channel?: InvoiceChannel; client: { gstin: string } }): boolean {
+  return inv.channel ? inv.channel === "b2b" : Boolean((inv.client.gstin ?? "").trim());
+}
+
 export const INVOICE_STATUSES: { value: InvoiceStatus; label: string }[] = [
   { value: "draft", label: "Draft" },
   { value: "issued", label: "Issued" },
@@ -47,6 +59,8 @@ export interface ManualInvoice {
   cancelledAt?: string;
   /** Invoice date, YYYY-MM-DD. */
   date: string;
+  /** D2C or B2B; unset, a buyer with a GSTIN makes it B2B (invoiceIsB2B). */
+  channel?: InvoiceChannel;
   client: QuoteClient;
   deliverTo: string;
   pricesIncludeGst: boolean;
@@ -57,7 +71,8 @@ export interface ManualInvoice {
   reference: string;
   paymentMode: string;
   paid: boolean;
-  /** Printed under the totals: payment terms, bank details. */
+  /** Printed under the totals: payment terms and the like. (B2B invoices
+   *  print the bank details by themselves.) */
   notes: string;
   /** The quotation it was made from, if any. */
   fromQuote?: string;

@@ -14,7 +14,8 @@ import { invoiceFilename, invoiceHtml } from "@/lib/admin/invoice-html";
 import type { Invoice, InvoiceCustomer, InvoiceLine } from "@/lib/admin/orders";
 import { calcQuote } from "@/lib/admin/quotes/calc";
 import { stateCode } from "@/lib/data/indian-states";
-import type { ManualInvoice, ManualInvoiceInput } from "./types";
+import { supplierBankLines, type BankLine } from "@/lib/admin/supplier";
+import { invoiceIsB2B, type ManualInvoice, type ManualInvoiceInput } from "./types";
 
 const paise = (n: number): number => Math.round(n * 100) / 100;
 
@@ -112,9 +113,10 @@ export function toInvoice(inv: Renderable): Invoice {
 
 export function manualInvoiceHtml(
   inv: Renderable,
-  opts: { autoPrint?: boolean; supplierStreet?: string[] } = {}
+  opts: { autoPrint?: boolean; supplierStreet?: string[]; bank?: BankLine[] } = {}
 ): string {
   const status = inv.status ?? "draft";
+  const b2b = invoiceIsB2B(inv);
   const stamp = status === "draft" ? "draft" : status === "cancelled" ? "cancelled" : inv.paid ? "paid" : "none";
   return invoiceHtml(toInvoice(inv), {
     autoPrint: opts.autoPrint,
@@ -122,6 +124,10 @@ export function manualInvoiceHtml(
     orderLabel: "Reference",
     notes: inv.notes,
     supplierStreet: opts.supplierStreet,
+    b2b,
+    // Read on the server when not handed in; the editor's preview, drawn in
+    // the browser where it can't be read, is given it by its page.
+    bank: b2b ? (opts.bank ?? supplierBankLines()) : undefined,
   });
 }
 

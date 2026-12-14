@@ -7,10 +7,13 @@ import type { CatalogueItem } from "@/lib/admin/quotes/catalogue";
 import { manualInvoiceHtml } from "@/lib/admin/invoices/render";
 import {
   INVOICE_STATUSES,
+  invoiceIsB2B,
   PAYMENT_MODES,
+  type InvoiceChannel,
   type InvoiceStatus,
   type ManualInvoiceInput,
 } from "@/lib/admin/invoices/types";
+import type { BankLine } from "@/lib/admin/supplier";
 import {
   cancelInvoiceAction,
   deleteInvoiceAction,
@@ -53,6 +56,7 @@ export function InvoiceEditor({
   catalogue,
   notice,
   supplierStreet,
+  bank,
 }: {
   initial: ManualInvoiceInput;
   saved?: Saved;
@@ -61,6 +65,8 @@ export function InvoiceEditor({
   /** The supplier's street lines for a business buyer, which only the server
    *  can read, so the preview matches the PDF. */
   supplierStreet: string[];
+  /** The bank details B2B invoices print, likewise only readable there. */
+  bank: BankLine[];
 }) {
   const [inv, setInv] = useState<ManualInvoiceInput>(initial);
   const [saved, setSaved] = useState<Saved | null>(savedInitially ?? null);
@@ -159,8 +165,9 @@ export function InvoiceEditor({
 
   const preview = useMemo(() => {
     if (view !== "preview") return "";
-    return manualInvoiceHtml({ ...inv, number: saved?.number ?? "", status }, { supplierStreet });
-  }, [view, inv, saved, status, supplierStreet]);
+    return manualInvoiceHtml({ ...inv, number: saved?.number ?? "", status }, { supplierStreet, bank });
+  }, [view, inv, saved, status, supplierStreet, bank]);
+  const b2b = invoiceIsB2B(inv);
 
   const label = INVOICE_STATUSES.find((s) => s.value === status)?.label;
 
@@ -232,6 +239,47 @@ export function InvoiceEditor({
             </Box>
           ) : (
             <>
+              <Box title="Invoice type">
+                <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Invoice type">
+                  {(
+                    [
+                      ["d2c", "D2C", "Sold to a person. Standard terms."],
+                      ["b2b", "B2B", "Sold to a business. Full address, B2B terms and the bank details for payment."],
+                    ] as [InvoiceChannel, string, string][]
+                  ).map(([value, title, sub]) => {
+                    const on = (value === "b2b") === b2b;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => update((d) => ({ ...d, channel: value }))}
+                        className={cn(
+                          "border px-4 py-3 text-left transition-colors",
+                          on
+                            ? "border-[color:var(--color-verdant)] bg-[color:var(--color-verdant)] text-[color:var(--color-ivory)]"
+                            : "border-[color:var(--color-rule)] bg-[color:var(--color-white)] text-[color:var(--color-charcoal)] hover:border-[color:var(--color-charcoal-soft)]"
+                        )}
+                      >
+                        <span className="block text-[0.78rem] font-semibold tracking-[0.12em]">{title}</span>
+                        <span className={cn("mt-1 block text-[0.74rem] leading-[1.45]", on ? "text-[color:var(--color-ivory)]/85" : "text-[color:var(--color-charcoal-soft)]")}>{sub}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {!inv.channel && (
+                  <p className="mt-3 text-[0.72rem] text-[color:var(--color-charcoal-soft)]">
+                    Not chosen yet, so it follows the buyer: {b2b ? "they have a GSTIN, so B2B" : "no GSTIN, so D2C"}.
+                  </p>
+                )}
+                {b2b && !bank.length && (
+                  <p className="mt-3 border-l-2 border-[color:var(--color-clay-text)] pl-3 text-[0.74rem]">
+                    The bank details aren&rsquo;t set on this server (SUPPLIER_BANK), so this B2B invoice prints without them.
+                  </p>
+                )}
+              </Box>
+
               <ClientBox doc={inv} update={update} calc={calc} title="Bill to" />
 
               <Box title="Invoice">
@@ -274,7 +322,7 @@ export function InvoiceEditor({
                 <Field
                   label="Printed under the totals"
                   hint={
-                    <>Payment terms, bank details, one per line. The terms &amp; conditions print on every invoice already, and the B2B terms on every invoice to a buyer with a GSTIN, so don&rsquo;t paste them here.</>
+                    <>Payment terms and the like, one per line. The terms &amp; conditions print on every invoice already, and the B2B terms and bank details on every B2B invoice, so don&rsquo;t paste them here.</>
                   }
                 >
                   <textarea rows={4} className={field} value={inv.notes} onChange={(e) => update((d) => ({ ...d, notes: e.target.value }))} />

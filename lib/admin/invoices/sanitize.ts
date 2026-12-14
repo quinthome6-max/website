@@ -15,6 +15,7 @@ export function sanitizeInvoiceInput(raw: unknown, today: string): ManualInvoice
   return {
     id: body.id,
     date: body.date,
+    channel: r.channel === "b2b" || r.channel === "d2c" ? r.channel : undefined,
     client: body.client,
     deliverTo: body.deliverTo,
     pricesIncludeGst: body.pricesIncludeGst,
