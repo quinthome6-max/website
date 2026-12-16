@@ -20,6 +20,14 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-12-16 — Loom gallery: four guide slides
+- **What:** the Loom's gallery is now its first photo followed by four guide images from the client: specifications, design callouts, controls, six usage steps. Same set-up as the Ember (27 Nov): they take the place of the specs card, the later photos and the key-features sheet on the page only; Product markup and the feed keep the plain photos.
+- **Checked against the product manual (THE LOOM.V1.pdf):**
+  - Two labels were taken off the design slide: "Rotate (Base)" pointed at the base (the knob is what turns) and "Aroma Outlet" at the fabric (the scent leaves by the nozzle on top).
+  - Net weight corrected from 660 g to 740 g and material from "PP + Fabric" to "PP + Fabric + Metal" in the product data, which llms-full.txt reads.
+- **Where:** `public/images/diffusers/fabric-a974/loom-guide-01…04.webp` (84–115 KB), `lib/data/diffusers.ts`, alt text in `lib/data/image-alts.ts`, sitemap images and lastmod for /range/loom.
+- **Check:** the manual describes Bluetooth and an app for the Loom; the site has said "no app" since the client's correction of 24 Oct. The client needs to say which is right. The manual also has the knob pressed for the level and turned for the timer, while several pages say it is turned for the level.
+
 ## 2026-12-14 — Internal links: related "Continue reading", guides on product pages, 10 links in article text
 - **Found (crawl of all 57 sitemap pages, links in page content only, header and footer left out):**
   - "Continue reading" showed the two newest articles under every article, so all 24 pointed at the anniversary and bathroom pieces (26–27 linking pages each) and almost nowhere else.

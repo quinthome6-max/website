@@ -56,6 +56,7 @@ const UPDATED = {
 /** Product pages changed on their own since UPDATED.products, by slug. */
 const PRODUCT_UPDATED: Record<string, string> = {
   ember: "2026-12-08", // the two films
+  loom: "2026-12-16", // guide slides in the gallery
   monolith: "2026-12-08", // opens on matte black
   drift: "2026-12-10", // title and description
 };

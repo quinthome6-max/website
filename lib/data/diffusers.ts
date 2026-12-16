@@ -292,6 +292,12 @@ const diffusersByDefinition: Diffuser[] = [
     ],
     image: "/images/diffusers/fabric-a974/loom-v2-01.webp",
     featuresImage: "/images/diffusers/key-features/loom-v2.webp",
+    guideImages: [
+      "/images/diffusers/fabric-a974/loom-guide-01.webp",
+      "/images/diffusers/fabric-a974/loom-guide-02.webp",
+      "/images/diffusers/fabric-a974/loom-guide-03.webp",
+      "/images/diffusers/fabric-a974/loom-guide-04.webp",
+    ],
     gallery: [
       "/images/diffusers/fabric-a974/loom-v2-01.webp",
       "/images/diffusers/fabric-a974/loom-v2-02.webp",
@@ -303,9 +309,9 @@ const diffusersByDefinition: Diffuser[] = [
     specs: [
       { label: "Bottle Capacity", value: "120 ml" },
       { label: "Voltage / Power", value: "DC 12V / 6 W" },
-      { label: "Material", value: "PP + Fabric" },
+      { label: "Material", value: "PP + Fabric + Metal" },
       { label: "Dimensions", value: "Ø103 × 293 mm" },
-      { label: "Net Weight", value: "660 g" },
+      { label: "Net Weight", value: "740 g" },
       { label: "Coverage Area", value: "Up to 590 sq ft" },
       { label: "Control", value: "Knob" },
     ],
