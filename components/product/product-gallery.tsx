@@ -55,6 +55,9 @@ type Slide =
 const SLIDE_MS = 5000;
 const TOUCH_REST_MS = 5000;
 
+/** Guide slides carry small print, which the default quality (75) smudges. */
+const photoQuality = (src: string) => (src.includes("-guide-") ? 90 : undefined);
+
 export function ProductGallery({ images, alt, cards = [], after = [], film }: Props) {
   const photo = (src: string) => ({ kind: "image" as const, key: src, src });
   const slides: Slide[] = [
@@ -263,6 +266,7 @@ export function ProductGallery({ images, alt, cards = [], after = [], film }: Pr
                     priority={i === 0}
                     loading={i !== 0 && i === nextPhoto ? "eager" : undefined}
                     sizes="(min-width: 768px) 520px, 100vw"
+                    quality={photoQuality(slide.src)}
                     className="object-cover"
                   />
                 </button>

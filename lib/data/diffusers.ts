@@ -293,10 +293,10 @@ const diffusersByDefinition: Diffuser[] = [
     image: "/images/diffusers/fabric-a974/loom-v2-01.webp",
     featuresImage: "/images/diffusers/key-features/loom-v2.webp",
     guideImages: [
-      "/images/diffusers/fabric-a974/loom-guide-01.webp",
-      "/images/diffusers/fabric-a974/loom-guide-02.webp",
-      "/images/diffusers/fabric-a974/loom-guide-03.webp",
-      "/images/diffusers/fabric-a974/loom-guide-04.webp",
+      "/images/diffusers/fabric-a974/loom-guide-01-v2.webp",
+      "/images/diffusers/fabric-a974/loom-guide-02-v2.webp",
+      "/images/diffusers/fabric-a974/loom-guide-03-v2.webp",
+      "/images/diffusers/fabric-a974/loom-guide-04-v2.webp",
     ],
     gallery: [
       "/images/diffusers/fabric-a974/loom-v2-01.webp",

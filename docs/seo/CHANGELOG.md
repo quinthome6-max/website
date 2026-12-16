@@ -20,6 +20,11 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-12-16 — Loom guide slides: sharper, twice the size
+- **What:** the four slides looked soft. The files were 1122 px wide, less than a phone asks for when zoomed, and the site squeezed them to 25–38 KB. They are now 2244 × 2804: the product areas enlarged with the Mac's built-in AI upscaler, the lettering enlarged separately so it stays clean. Wording and layout unchanged.
+- **Delivery:** guide slides (any file with "-guide-" in its name, so the Ember's too) are served at quality 90 instead of 75. 6–18 KB more per slide, loaded only when a slide is about to show; the first photo, which decides LCP, is unchanged.
+- **Where:** `loom-guide-01-v2…04-v2.webp` replace the first four files (new names, because images are cached for a month), `lib/data/diffusers.ts`, `lib/data/image-alts.ts`, `lib/data/image-sizes.json`, `components/product/product-gallery.tsx`.
+
 ## 2026-12-16 — Loom gallery: four guide slides
 - **What:** the Loom's gallery is now its first photo followed by four guide images from the client: specifications, design callouts, controls, six usage steps. Same set-up as the Ember (27 Nov): they take the place of the specs card, the later photos and the key-features sheet on the page only; Product markup and the feed keep the plain photos.
 - **Checked against the product manual (THE LOOM.V1.pdf):**
