@@ -52,7 +52,7 @@ type Slide =
  * the gallery is out of sight, the full-screen viewer is open, or the device
  * asks for reduced motion.
  */
-const SLIDE_MS = 2000;
+const SLIDE_MS = 5000;
 const TOUCH_REST_MS = 5000;
 
 export function ProductGallery({ images, alt, cards = [], after = [], film }: Props) {
