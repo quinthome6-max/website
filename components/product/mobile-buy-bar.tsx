@@ -11,15 +11,20 @@ import { cn } from "@/lib/utils";
  *
  * It steps aside while the real buy box (#buy) is on screen, so the shopper
  * never sees two Add to bag buttons at once.
+ *
+ * Sold out: it says so in place of the price, and the button leads to the
+ * "tell me when it's back" form in the buy box instead.
  */
 export function MobileBuyBar({
   name,
   priceINR,
   listPriceINR,
+  soldOut = false,
 }: {
   name: string;
   priceINR: number;
   listPriceINR?: number;
+  soldOut?: boolean;
 }) {
   const [buyBoxVisible, setBuyBoxVisible] = useState(false);
 
@@ -51,21 +56,30 @@ export function MobileBuyBar({
           <p className="truncate text-[0.66rem] uppercase tracking-[0.2em] text-[color:var(--color-charcoal-soft)]">
             {name}
           </p>
-          <PriceTag
-            price={priceINR}
-            listPrice={listPriceINR}
-            className="leading-none"
-            priceClassName="tabular-nums text-[color:var(--color-charcoal)]"
-            priceStyle={{ fontFamily: "var(--font-serif)", fontSize: "1.15rem" }}
-            listClassName="text-[0.72rem]"
-          />
+          {soldOut ? (
+            <p
+              className="leading-none text-[color:var(--color-charcoal)]"
+              style={{ fontFamily: "var(--font-serif)", fontSize: "1.15rem" }}
+            >
+              Sold out
+            </p>
+          ) : (
+            <PriceTag
+              price={priceINR}
+              listPrice={listPriceINR}
+              className="leading-none"
+              priceClassName="tabular-nums text-[color:var(--color-charcoal)]"
+              priceStyle={{ fontFamily: "var(--font-serif)", fontSize: "1.15rem" }}
+              listClassName="text-[0.72rem]"
+            />
+          )}
         </div>
         <a
           href="#buy"
           tabIndex={buyBoxVisible ? -1 : undefined}
           className="shrink-0 bg-[color:var(--color-charcoal)] px-6 py-3 text-[0.7rem] uppercase tracking-[0.28em] text-[color:var(--color-ivory)] transition-colors hover:bg-[color:var(--color-clay-deep)]"
         >
-          Add to bag
+          {soldOut ? "Notify me" : "Add to bag"}
         </a>
       </div>
     </div>

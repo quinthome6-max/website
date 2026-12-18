@@ -20,6 +20,12 @@ Plan = `marketing/seo/Quint-Home-SEO-Plan-of-Action.pdf` (tickets T1–T26).
 
 ---
 
+## 2026-12-18 — The Drift marked sold out
+- **What:** stock set to 0 in Shopify at the user's request. The page stays up with its price and a "tell me when it's back" form; Product markup says OutOfStock and the product feed out_of_stock.
+- **Also:** three places never showed sold out for any diffuser and now do: the homepage diffuser cards, the compare table on product pages and /range, and the sticky bar on phones (it said "Add to bag"; it now says "Sold out" and leads to the form). The sold-out gold Monolith gets the same bar.
+- **Where:** `components/sections/diffuser-showcase.tsx`, `components/sections/diffuser-compare.tsx`, `components/product/mobile-buy-bar.tsx`, `components/product/diffuser-hero.tsx`.
+- **Check:** back in stock needs only a stock figure in Shopify; the site follows within about 5 minutes, the feed within about an hour.
+
 ## 2026-12-16 — Loom guide slides: sharper, twice the size
 - **What:** the four slides looked soft. The files were 1122 px wide, less than a phone asks for when zoomed, and the site squeezed them to 25–38 KB. They are now 2244 × 2804: the product areas enlarged with the Mac's built-in AI upscaler, the lettering enlarged separately so it stays clean. Wording and layout unchanged.
 - **Delivery:** guide slides (any file with "-guide-" in its name, so the Ember's too) are served at quality 90 instead of 75. 6–18 KB more per slide, loaded only when a slide is about to show; the first photo, which decides LCP, is unchanged.

@@ -476,6 +476,7 @@ export function DiffuserHero({
       name={product.name}
       priceINR={buy.price}
       listPriceINR={buy.listPrice}
+      soldOut={!variant?.available}
     />
     </>
   );

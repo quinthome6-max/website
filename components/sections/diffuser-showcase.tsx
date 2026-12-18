@@ -94,15 +94,19 @@ export async function DiffuserShowcase() {
                     >
                       {d.name}
                     </h3>
-                    <PriceTag
-                      {...pricePair(
-                        commerce[shopifyHandle(d.name)],
-                        d.priceINR,
-                        d.listPriceINR
-                      )}
-                      className="text-[0.9rem]"
-                      listClassName="text-[0.78rem]"
-                    />
+                    {commerce[shopifyHandle(d.name)]?.available === false ? (
+                      <span className="text-[0.9rem]">Sold out</span>
+                    ) : (
+                      <PriceTag
+                        {...pricePair(
+                          commerce[shopifyHandle(d.name)],
+                          d.priceINR,
+                          d.listPriceINR
+                        )}
+                        className="text-[0.9rem]"
+                        listClassName="text-[0.78rem]"
+                      />
+                    )}
                   </div>
                   <p className="max-w-[36ch] text-[0.92rem] leading-[1.65] text-[color:var(--color-charcoal-soft)]">
                     {d.tagline}

@@ -188,15 +188,21 @@ export async function DiffuserCompare({
                     <p className="font-[family-name:var(--font-serif)] text-[0.95rem] leading-tight transition-colors group-hover:text-[color:var(--color-clay)]">
                       {d.name}
                     </p>
-                    <PriceTag
-                      {...pricePair(
-                        commerce[shopifyHandle(d.name)],
-                        d.priceINR,
-                        d.listPriceINR
-                      )}
-                      className="mt-1 justify-center text-[0.8rem] text-[color:var(--color-charcoal-soft)]"
-                      listClassName="text-[0.72rem]"
-                    />
+                    {commerce[shopifyHandle(d.name)]?.available === false ? (
+                      <p className="mt-1 text-[0.8rem] text-[color:var(--color-charcoal-soft)]">
+                        Sold out
+                      </p>
+                    ) : (
+                      <PriceTag
+                        {...pricePair(
+                          commerce[shopifyHandle(d.name)],
+                          d.priceINR,
+                          d.listPriceINR
+                        )}
+                        className="mt-1 justify-center text-[0.8rem] text-[color:var(--color-charcoal-soft)]"
+                        listClassName="text-[0.72rem]"
+                      />
+                    )}
                   </div>
                 </Link>
               ))}
