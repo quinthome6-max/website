@@ -118,6 +118,18 @@ function invoiceTerms(b2b: boolean): string[] {
   ];
 }
 
+/**
+ * The notes without bank details the invoice already prints in their own
+ * block: staff paste them into the notes as well, and they came out twice.
+ * Only a line that repeats a printed detail (or their heading) is dropped.
+ */
+function withoutBankLines(notes: string[], bank: BankLine[] | undefined): string[] {
+  if (!bank?.length) return notes;
+  const key = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu, "");
+  const printed = new Set(["bankdetails", "bankdetailsforpayment", ...bank.map((l) => key(l.label + l.value))]);
+  return notes.filter((l) => !printed.has(key(l)));
+}
+
 export interface InvoiceHtmlOptions {
   autoPrint?: boolean;
   /** The word across the items. Website orders are paid, so "paid" is the
@@ -145,13 +157,13 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
   const gaps = supplierGaps();
   const stamp = opts.stamp ?? "paid";
   const stampWord = { paid: "PAID", draft: "DRAFT", cancelled: "CANCELLED", none: "" }[stamp];
-  const noteLines = typedLines(opts.notes ?? "");
   const inter = inv.interState;
   // A sale to a business (B2B) carries the supplier's full registered address
   // and the B2B terms; everyone else's shows the city. Unless told, a buyer
   // with a GSTIN is a business.
   const b2b = opts.b2b ?? Boolean(inv.billTo.gstin || inv.customer.gstin);
   const bank = b2b ? opts.bank : undefined;
+  const noteLines = withoutBankLines(typedLines(opts.notes ?? ""), bank);
   const street = b2b ? (opts.supplierStreet ?? supplierStreetLines()) : [];
 
   // Only the columns that apply: CGST+SGST inside the state, IGST outside.
@@ -378,7 +390,35 @@ export function invoiceHtml(inv: Invoice, opts: InvoiceHtmlOptions = {}): string
     .masthead,.parties,.meta{break-inside:avoid}
     .foot,footer,.computer,.terms li{break-inside:avoid}
     .terms h4,.terms h5{break-after:avoid}
+    .bank,.notes{break-inside:avoid}
     @page{size:A4;margin:12mm 10mm}
+
+    /* Tighter on paper than on screen, so a usual invoice has its items,
+       totals and bank details on page 1 and its terms on page 2. The totals
+       can't split, so when they don't fit they leave a gap and push the
+       terms on to a third page. */
+    body{line-height:1.45}
+    .masthead{padding:14px 20px}
+    .brand{gap:9px}
+    .logo{height:50px}
+    .doctype{font-size:20px;padding-top:8px}
+    .supplier{font-size:11px;line-height:1.5}
+    .supplier .gstin{margin-top:4px}
+    .meta div{padding:7px 14px}
+    .parties,table{margin-top:12px}
+    .party{padding:10px 14px;font-size:11px;line-height:1.5}
+    .party h3{margin-bottom:4px}
+    th{padding:8px 7px}
+    td{padding:7px}
+    tfoot td{padding-top:8px}
+    .foot{margin-top:12px}
+    .summary{font-size:11px}
+    .summary div{padding:3.5px 12px}
+    .summary .grand{padding:9px 12px;margin-top:4px}
+    .bank,.notes,.terms{margin-top:12px;padding-top:9px}
+    .bank dl{gap:1px 22px}
+    footer{margin-top:16px;padding-top:12px}
+    .computer{margin-top:14px}
   }
 </style></head><body><div class="sheet">
 
@@ -449,6 +489,9 @@ ${stampWord ? `<span class="paid${stamp === "paid" ? "" : " " + stamp}" aria-hid
   <h4>Total in words</h4>
   <p class="inwords">${esc(amountInWords(inv.totals.gross).toUpperCase())}</p>
   <p class="fine">Prices are inclusive of GST. Amounts in Indian Rupees.</p>
+  ${bank?.length ? `<div class="bank"><h4>Bank details for payment</h4><dl>${bank
+  .map((l) => `<dt>${esc(l.label)}</dt><dd>${esc(l.value)}</dd>`)
+  .join("")}</dl></div>` : ""}
 </div>
 
 <div class="summary">
@@ -478,9 +521,6 @@ ${stampWord ? `<span class="paid${stamp === "paid" ? "" : " " + stamp}" aria-hid
 ${bank && !bank.length ? `<div class="warn noprint"><strong>Bank details missing.</strong>
   This is a B2B invoice, so it should carry the bank details for payment, but
   they aren't set on this server (SUPPLIER_BANK).</div>` : ""}
-${bank?.length ? `<div class="bank"><h4>Bank details for payment</h4><dl>${bank
-  .map((l) => `<dt>${esc(l.label)}</dt><dd>${esc(l.value)}</dd>`)
-  .join("")}</dl></div>` : ""}
 ${noteLines.length ? `<div class="notes"><h4>Notes</h4>${noteLines.map((l) => `<p>${richLine(l)}</p>`).join("")}</div>` : ""}
 <div class="terms"><h4>Terms &amp; Conditions</h4>${
   b2b
